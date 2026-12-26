@@ -141,6 +141,7 @@ internal class IosBrowserModel(
     }
 
     private val cookies = webView.configuration.websiteDataStore.httpCookieStore
+    private val events = IosBrowserEvents()
     private var closed = false
     private var entering: Job? = null
     private var turn = 0
@@ -358,7 +359,21 @@ internal class IosBrowserModel(
         }
     }
 
-    /** 进度、标题、单页应用换地址都没有回调，由界面定时来取。 */
+    /** 仅在页面可见时订阅。切换会话或退出时同步停止监听。 */
+    suspend fun monitor() {
+        if (closed) return
+        val observation = IosEntry.observeBrowser?.invoke(webView, events)
+        try {
+            events.monitor(observed = observation != null) {
+                sync()
+                progress != null
+            }
+        } finally {
+            observation?.cancel()
+        }
+    }
+
+    /** 只允许已提交的文档更新站内历史，仍由 BrowserDocument 校验来源。 */
     fun sync() {
         if (closed || preparing) return
         if (webView.loading) {
@@ -558,6 +573,7 @@ internal class IosBrowserModel(
     private fun release() {
         if (closed) return
         closed = true
+        events.close()
         entering?.cancel()
         dialogs.dismissAll()
         downloads.cancelAll()
