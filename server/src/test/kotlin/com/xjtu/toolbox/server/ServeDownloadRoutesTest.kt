@@ -107,6 +107,49 @@ class ServeDownloadRoutesTest {
         assertEquals(0, lists.get())
     }
 
+    @Test
+    fun deleteProtectsOlderDownloadWithDuplicateId() = withFakeProxy {
+        val root = checkNotNull(dataRootOverride)
+        val file = File(root, "duplicate.mp4").apply { writeText("下载中") }
+        val path = file.absolutePath.replace('\\', '/')
+        val prefs = jvmFileKeyValueStore(File(root, "duplicate.properties"))
+        // 旧表的状态更新命中首行，按编号查询却会读出最新一行。
+        prefs.putString(
+            ServeDownloadTaskStore.KEY_ROWS,
+            """[
+                {"id":7,"createTime":1,"status":"paused","filePath":"$path"},
+                {"id":7,"createTime":2,"status":"completed","filePath":"$path"},
+                {"id":7,"createTime":3,"status":"pending","filePath":"$path"}
+            ]""".trimIndent(),
+        )
+        val store = ServeDownloadTaskStore(prefs)
+        val engine = GatedEngine()
+        val manager = DownloadManager(store, engine, TempFileSystem(root), CoroutineScope(Dispatchers.Unconfined))
+        val http = serve(ServeSession(), AccessToken.newToken(), manager)
+        assertEquals(200, http.postJson(SESSION_PATH + "/login", LOGIN_BODY).statusCode())
+        assertEquals(200, http.postJson("$DOWNLOAD_PATH/7/$DOWNLOAD_RESUME", "").statusCode())
+        try {
+            val before = runBlocking {
+                withTimeout(10_000) { engine.started.await() }
+                assertEquals(DownloadStatus.PENDING, store.getById(7)?.status)
+                assertTrue(store.isDownloading(7))
+                store.getAll()
+            }
+            assertEquals(409, http.delete("$DOWNLOAD_PATH/7").statusCode())
+            runBlocking {
+                assertEquals(before, store.getAll())
+                manager.deleteCompleted()
+                assertEquals(before.filterNot { it.status == DownloadStatus.COMPLETED }, store.getAll())
+            }
+            assertEquals("下载中", file.readText())
+            assertEquals(200, http.postJson("$DOWNLOAD_PATH/7/$DOWNLOAD_CANCEL", "").statusCode())
+            assertNull(runBlocking { store.getById(7) })
+            assertTrue(!file.exists())
+        } finally {
+            engine.release.complete(Unit)
+        }
+    }
+
     // ── 进门条件 ───────────────────────────────────────────────────────
 
     @Test

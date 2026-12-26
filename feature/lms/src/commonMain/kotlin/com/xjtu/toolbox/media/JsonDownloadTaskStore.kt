@@ -47,9 +47,9 @@ class JsonDownloadTaskStore(private val store: KeyValueStore) : DownloadTaskStor
         newest
     }
 
-    override suspend fun isDownloading(id: Long): Boolean = lock.withLock {
-        rows.any { it.id == id && it.status == DownloadStatus.DOWNLOADING }
-    }
+    private fun hasDownloadLocked(id: Long) = rows.any { it.id == id && it.status == DownloadStatus.DOWNLOADING }
+
+    override suspend fun isDownloading(id: Long): Boolean = lock.withLock { hasDownloadLocked(id) }
 
     override suspend fun existsByFilePath(path: String): Boolean = lock.withLock { rows.any { it.filePath == path } }
 
@@ -77,6 +77,11 @@ class JsonDownloadTaskStore(private val store: KeyValueStore) : DownloadTaskStor
 
     override suspend fun deleteById(id: Long) {
         mutate { it.removeAll { row -> row.id == id } }
+    }
+
+    override suspend fun deleteUnlessDownloading(id: Long): Boolean = lock.withLock {
+        if (hasDownloadLocked(id)) return@withLock false
+        rows.removeAll { it.id == id }.also { if (it) persist() }
     }
 
     override suspend fun deleteCompleted() {
