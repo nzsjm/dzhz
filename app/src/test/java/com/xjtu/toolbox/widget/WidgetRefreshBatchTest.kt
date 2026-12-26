@@ -2,6 +2,7 @@ package com.xjtu.toolbox.widget
 
 import android.content.ContextWrapper
 import android.content.Intent
+import kotlinx.coroutines.CancellationException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -33,6 +34,25 @@ class WidgetRefreshBatchTest {
             schedules.forEach { assertFalse(it.getBooleanExtra(ScheduleWidgetUpdater.EXTRA_RESET_TO_TODAY, true)) }
         }
         assertEquals(2, syncs)
+    }
+
+    @Test
+    fun rejectedScheduleBroadcastStillRefreshesSmartWidgetAndSwipeReminders() {
+        val restricted = object : ContextWrapper(context) {
+            override fun sendBroadcast(intent: Intent) {
+                if (intent.action == ScheduleWidgetUpdater.ACTION_REFRESH) throw SecurityException("blocked")
+                super.sendBroadcast(intent)
+            }
+        }
+        var syncs = 0
+        refreshAllWidgets(restricted) { syncs++ }
+        assertEquals(1, broadcasts.count { it.action == SmartWidgetUpdater.ACTION_REFRESH })
+        assertEquals(1, syncs)
+    }
+
+    @Test(expected = CancellationException::class)
+    fun cancellationIsNotTreatedAsAWidgetFailure() {
+        refreshAllWidgets(context) { throw CancellationException("cancelled") }
     }
 
     @Test
