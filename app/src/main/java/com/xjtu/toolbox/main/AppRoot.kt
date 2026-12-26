@@ -133,7 +133,7 @@ private fun AppSessionContent(
         com.xjtu.toolbox.nav.ExpandOrigins.clear()
         if (demo == null) {
             com.xjtu.toolbox.notification.DynamicScheduleScheduler.cancel(context)
-            com.xjtu.toolbox.notification.DynamicScheduleScheduler.requestRefresh(context)
+            com.xjtu.toolbox.notification.DynamicScheduleScheduler.requestForegroundRefresh(context)
         }
     }
 
@@ -176,7 +176,7 @@ private fun AppSessionContent(
         val weather by com.xjtu.toolbox.weather.CampusWeatherStore.snapshots.collectAsStateWithLifecycle()
         val venueOrders by com.xjtu.toolbox.venue.VenueOrderCache.revision.collectAsStateWithLifecycle()
         LaunchedEffect(weather, venueOrders) {
-            com.xjtu.toolbox.notification.DynamicScheduleScheduler.requestRefresh(context)
+            com.xjtu.toolbox.notification.DynamicScheduleScheduler.requestForegroundRefresh(context)
         }
     }
     if (!eulaAccepted) {
