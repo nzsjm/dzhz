@@ -2310,7 +2310,7 @@ private fun UnscheduledBanner(
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                     )
                     if (onFill != null) {
-                        com.xjtu.toolbox.ui.components.TextLink(text = "填时间", onClick = { onFill(u) })
+                        com.xjtu.toolbox.ui.components.TextLink(text = "填时间", onClick = { onFill(u) }, color = accent)
                     }
                 }
             }
