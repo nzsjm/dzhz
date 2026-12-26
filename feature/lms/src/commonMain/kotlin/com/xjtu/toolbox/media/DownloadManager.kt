@@ -94,6 +94,10 @@ class DownloadManager(
      */
     suspend fun getAllTasks(): List<DownloadTask> = store.getAll()
 
+    suspend fun getTask(id: Long): DownloadTask? = store.getById(id)
+
+    suspend fun isDownloading(id: Long): Boolean = store.isDownloading(id)
+
     /** 一次快照（任务全表 + 计数）：屏上的列表与那一行计数都读它。 */
     override suspend fun snapshot(): DownloadsSnapshot {
         lock.withLock { verifyCompleted() }

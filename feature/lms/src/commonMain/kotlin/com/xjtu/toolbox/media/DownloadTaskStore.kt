@@ -11,6 +11,9 @@ interface DownloadTaskStore {
 
     suspend fun getById(id: Long): DownloadTask? = getAll().firstOrNull { it.id == id }
 
+    /** 删除后复核：旧表即使有重复编号，也要检查所有同号任务。 */
+    suspend fun isDownloading(id: Long): Boolean = getAll().any { it.id == id && it.status == DownloadStatus.DOWNLOADING }
+
     suspend fun existsByFilePath(path: String): Boolean = getAll().any { it.filePath == path }
 
     /** 活跃任务：`downloading` / `paused` / `pending`（创建时间倒序）。 */
