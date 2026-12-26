@@ -41,6 +41,24 @@ class UnifiedSyncEngineTest {
     private val fakeZip = JsonZipCodec()
 
     @Test
+    fun eachBundleTakesOneFreshSnapshotAndStillFiltersSessions() {
+        val requested = mutableListOf<Boolean>()
+        val file = ArchiveFile(account.suffix, "agent_sessions/convo_1.json", "{}")
+        val provider = object : SyncSnapshotProvider by FakeHost(emptyList()) {
+            override fun snapshot(includeSessions: Boolean): SyncSourceSnapshot {
+                requested += includeSessions
+                return SyncSourceSnapshot(listOf(account), emptyList(), listOf(file))
+            }
+        }
+        val withoutSessions = SyncBundleBuilder.buildLocalBundle(provider, options.copy(syncSessions = false))
+        val withSessions = SyncBundleBuilder.buildLocalBundle(provider, options.copy(syncSessions = true))
+        assertEquals(listOf(false, true), requested)
+        assertEquals(listOf(account), withoutSessions.accounts)
+        assertTrue(withoutSessions.files.isEmpty())
+        assertEquals(listOf(file), withSessions.files)
+    }
+
+    @Test
     fun `首次推送与无变更 UpToDate 快速路径不重下快照，且凭据零泄露`() = runTest {
         val transport = FakeSyncTransport()
         val host = FakeHost(listOf(account)).apply {
