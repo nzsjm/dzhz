@@ -53,7 +53,7 @@ class ChoiceState(private val options: List<String>, val multiple: Boolean, prev
     var picked by mutableStateOf(previous.filter { it in options }.toSet()); private set
     var otherOn by mutableStateOf(previous.any { it !in options }); private set
     // 旧版首页弹窗存的自填答案带「其他：」前缀
-    var otherText by mutableStateOf(previous.firstOrNull { it !in options }.orEmpty().removePrefix("其他：") // l10n-ignore); private set
+    var otherText by mutableStateOf(previous.firstOrNull { it !in options }.orEmpty().removePrefix("其他：")); private set // l10n-ignore
 
     fun toggle(option: String) {
         val on = option in picked

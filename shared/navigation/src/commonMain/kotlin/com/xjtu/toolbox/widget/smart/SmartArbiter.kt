@@ -140,7 +140,7 @@ object SmartArbiter {
             out += todoBlock(facts, todo).copy(rank = SmartRank.P0)
         }
         // 3 座位「待入馆签到」：硬窗口，丢了就是丢了 —— 排在课前面。
-        facts.library?.takeIf { it.active && it.has("入馆签到") } // l10n-ignore?.let { out += libraryBlock(facts, it) }
+        facts.library?.takeIf { it.active && it.has("入馆签到") }?.let { out += libraryBlock(facts, it) } // l10n-ignore
     }
 
     private fun addScheduledBlocks(
