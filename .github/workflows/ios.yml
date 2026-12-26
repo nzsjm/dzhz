@@ -10,6 +10,9 @@ name: iOS Build
 # 共享层的 PR 都跑会和桌面打包抢机器。代价是共享层改坏 iOS 时，要等下一次运行才会发现。
 
 on:
+  push:
+    branches:
+      - 'perf/ios-release'
   pull_request:
     paths:
       - 'ios/**'
@@ -17,6 +20,20 @@ on:
       - '**/src/iosMain/**'
       - '.github/workflows/ios.yml'
   workflow_dispatch:
+    inputs:
+      configuration:
+        description: 'iOS device build configuration (Release or Debug)'
+        required: false
+        default: 'Release'
+        type: choice
+        options:
+          - Release
+          - Debug
+      build_simulator:
+        description: 'Also build iOS Simulator Debug bundle'
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -30,6 +47,9 @@ jobs:
     # macos-latest 是 Apple Silicon（arm64）
     runs-on: macos-latest
     timeout-minutes: 120
+    env:
+      IOS_CONFIG: ${{ inputs.configuration || 'Release' }}
+      BUILD_SIMULATOR: ${{ inputs.build_simulator == true && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -45,13 +65,13 @@ jobs:
         with:
           gradle-home-cache-excludes: caches/*/transforms
 
-      # macos-latest 只有 7 GB 内存：Kotlin/Native 链接在 Gradle 守护进程里跑，堆之外还吃 LLVM 的原生内存，
-      # 所以限制并行编译数、给元空间封顶。写在用户级配置里，Xcode 预构建脚本里调的 gradlew 也用同一份、复用同一个守护进程
-      - name: Gradle 内存设置
+      # 先用保守的 Gradle 堆编译 klib；后面链接 Release framework 时会停掉守护进程，
+      # 改为隔离 konanc 进程并把主要堆内存单独留给它，避免和 Gradle 争抢 7 GB 内存。
+      - name: Gradle 内存设置（klib 编译阶段）
         run: |
           mkdir -p ~/.gradle
-          cat >> ~/.gradle/gradle.properties <<'EOF'
-          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+          cat > ~/.gradle/gradle.properties <<'EOF'
+          org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=1g -XX:+UseG1GC -Dfile.encoding=UTF-8
           org.gradle.workers.max=2
           EOF
 
@@ -59,11 +79,17 @@ jobs:
         run: |
           xcodebuild -version
           sw_vers
+          echo "CPU: $(sysctl -n hw.ncpu), RAM: $(($(sysctl -n hw.memsize) / 1024 / 1024)) MB"
           brew install xcodegen
 
       # 先单独编 klib：缺 actual、iOS API 调错这类错误在这里报，比从 Xcode 脚本里报好读
-      - name: Kotlin 编译（iosArm64 / iosSimulatorArm64）
-        run: ./gradlew :ios:compileKotlinIosArm64 :ios:compileKotlinIosSimulatorArm64 --continue --stacktrace
+      - name: Kotlin 编译（iosArm64）
+        run: |
+          if [ "$BUILD_SIMULATOR" = "true" ]; then
+            ./gradlew :ios:compileKotlinIosArm64 :ios:compileKotlinIosSimulatorArm64 --continue --stacktrace
+          else
+            ./gradlew :ios:compileKotlinIosArm64 --continue --stacktrace
+          fi
 
       # 版本号只在安卓那边维护，这里读出来传给 xcodebuild，盖过 project.yml 里的默认值
       - name: 读版本号
@@ -83,6 +109,7 @@ jobs:
       # Kotlin 只出 arm64 的模拟器 framework，所以 ARCHS 锁 arm64（generic 目标默认还会编 x86_64）
       # 模拟器包也要临时签名：不签就没有 entitlements，钥匙串和 App Group 都用不了
       - name: 模拟器包（Debug）
+        if: env.BUILD_SIMULATOR == 'true'
         run: |
           set -o pipefail
           mkdir -p build
@@ -92,17 +119,32 @@ jobs:
             MARKETING_VERSION="$IOS_VERSION_NAME" CURRENT_PROJECT_VERSION="$IOS_VERSION_CODE" \
             CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES build 2>&1 | tee build/xcode-simulator.log
 
-      # 先用 Debug：Release 链接（整程序优化）在 7 GB 的 runner 上 Java heap space（`linkReleaseFrameworkIosArm64`），
-      # 而 Debug 链接模拟器包已经跑通。Debug 包运行慢一些，装进 iDroid 试用够了；Release 等精简依赖或换大 runner 再开。
-      # 先停掉上一步留下的 Gradle 守护进程，让这次链接从干净的堆开始
-      - name: 真机包（Debug）
+      # 真机包默认编 Release（开启 Kotlin/Native LLVM 全优化与 Swift -O，大幅改善卡顿与发热）。
+      # 先停掉前一步 Gradle 守护进程，再缩小 Gradle 自身堆、禁用编译守护进程，把独立大堆交给 konanc 进程。
+      - name: 真机包（${{ env.IOS_CONFIG }}）
         run: |
           set -o pipefail
           mkdir -p build
           ./gradlew --stop
+          mem_mb=$(($(sysctl -n hw.memsize) / 1024 / 1024))
+          if [ "$mem_mb" -ge 12000 ]; then
+            konan_xmx="8g"
+          else
+            konan_xmx="5500m"
+          fi
+          cat > ~/.gradle/gradle.properties <<EOF
+          org.gradle.jvmargs=-Xmx1280m -XX:MaxMetaspaceSize=384m -XX:+UseG1GC -Dfile.encoding=UTF-8
+          org.gradle.workers.max=1
+          org.gradle.parallel=false
+          org.gradle.configuration-cache=false
+          kotlin.native.disableCompilerDaemon=true
+          kotlin.native.jvmArgs=-Xmx${konan_xmx} -XX:+UseG1GC
+          EOF
+          echo "Using konan_xmx=${konan_xmx} on ${mem_mb} MB runner for configuration=${IOS_CONFIG}"
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
-            -configuration Debug -sdk iphoneos -destination 'generic/platform=iOS' \
+            -configuration "$IOS_CONFIG" -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build/xcode ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
+            DEBUG_INFORMATION_FORMAT=dwarf \
             MARKETING_VERSION="$IOS_VERSION_NAME" CURRENT_PROJECT_VERSION="$IOS_VERSION_CODE" \
             CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build/xcode-device.log
 
@@ -112,14 +154,16 @@ jobs:
           set -eux
           mkdir -p build/out
 
-          sim=$(ls -d build/xcode/Build/Products/Debug-iphonesimulator/*.app)
-          # Compose 资源由 embedAndSign 同步进 .app，漏了不会报错、只会运行时缺图，所以在这里核对
-          test -d "$sim/compose-resources"
-          test -s "$sim/content/campus-guide.md"
-          test -d "$sim/PlugIns/DaizongBoxWidgets.appex"
-          ditto -c -k --keepParent "$sim" build/out/dzhz-ios-simulator.zip
+          if [ "$BUILD_SIMULATOR" = "true" ]; then
+            sim=$(ls -d build/xcode/Build/Products/Debug-iphonesimulator/*.app)
+            # Compose 资源由 embedAndSign 同步进 .app，漏了不会报错、只会运行时缺图，所以在这里核对
+            test -d "$sim/compose-resources"
+            test -s "$sim/content/campus-guide.md"
+            test -d "$sim/PlugIns/DaizongBoxWidgets.appex"
+            ditto -c -k --keepParent "$sim" build/out/dzhz-ios-simulator.zip
+          fi
 
-          app=$(ls -d build/xcode/Build/Products/Debug-iphoneos/*.app)
+          app=$(ls -d "build/xcode/Build/Products/${IOS_CONFIG}-iphoneos"/*.app)
           test -d "$app/compose-resources"
           test -s "$app/content/campus-guide.md"
           # Info.plist 里手写的键要原样进包（Compose 要求的高刷新率开关、显示名）
@@ -177,6 +221,7 @@ jobs:
           if-no-files-found: error
 
       - uses: actions/upload-artifact@v4
+        if: env.BUILD_SIMULATOR == 'true'
         with:
           name: dzhz-ios-simulator
           path: build/out/dzhz-ios-simulator.zip

@@ -61,7 +61,7 @@ internal fun MobileLiquidBackground(
     RuntimeLiquid(shader, modifier, frameRate, colors, seed, speed, crease) { seconds.floatValue }
 }
 
-private const val LIQUID_FRAME_MS = 33L
+private const val LIQUID_FRAME_MS = 50L
 
 /**
  * 站点 shader 的 AGSL 版：fbm 噪声做 domain warping，三色平滑混合，最后压一道暗折痕。
@@ -117,7 +117,7 @@ private fun RuntimeLiquid(
         modifier
             .fillMaxSize()
             .then(frameRate)
-            // 画进硬件缓存层：滚动时卡片只是平移，直接复用缓存好的像素，着色器只在自己 30 帧/秒的
+            // 画进硬件缓存层：滚动时卡片只是平移，直接复用缓存好的像素，着色器只在自己的
             // 节拍上重算。不加的话这道逐像素 fbm 会跟着 120Hz 的滚动每帧整卡重算一遍（首页滑动掉帧的大头）
             .graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)
             .drawWithCache {
@@ -131,10 +131,22 @@ private fun RuntimeLiquid(
                 shader.setFloatUniform("c0", colors.dark.red, colors.dark.green, colors.dark.blue)
                 shader.setFloatUniform("c1", colors.mid.red, colors.mid.green, colors.mid.blue)
                 shader.setFloatUniform("c2", colors.light.red, colors.light.green, colors.light.blue)
+                var cachedTime = Float.NaN
+                var cachedBrush: ShaderBrush? = null
                 onDrawBehind {
-                    shader.setFloatUniform("time", seconds())
-                    // Skiko 在 makeShader 时快照 uniform，必须先更新时间。
-                    drawRect(ShaderBrush(shader.asComposeShader()))
+                    val now = seconds()
+                    val prev = cachedBrush
+                    val brush = if (now == cachedTime && prev != null) {
+                        prev
+                    } else {
+                        shader.setFloatUniform("time", now)
+                        // Skiko 在 makeShader 时快照 uniform，必须先更新时间。
+                        ShaderBrush(shader.asComposeShader()).also {
+                            cachedTime = now
+                            cachedBrush = it
+                        }
+                    }
+                    drawRect(brush)
                 }
             },
     )

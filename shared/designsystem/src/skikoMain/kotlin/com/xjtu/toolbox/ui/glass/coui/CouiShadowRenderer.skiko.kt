@@ -26,6 +26,8 @@ internal actual fun CouiShadowRenderer(surfaceCount: Int): CouiShadowRenderer = 
 private class BlurShadowRenderer(surfaceCount: Int) : CouiShadowRenderer {
     private val ambient = Paint()
     private val spot = Paint()
+    private var lastAmbientSigma = Float.NaN
+    private var lastSpotSigma = Float.NaN
     private val holes = arrayOfNulls<Hole>(surfaceCount)
 
     override fun draw(canvas: Canvas, slot: Int, width: Float, height: Float, sx: Float, sy: Float,
@@ -52,7 +54,11 @@ private class BlurShadowRenderer(surfaceCount: Int) : CouiShadowRenderer {
         val softness = 0.5f * spread * (1f + elevation / 128f)
         val outset = max(spread - softness, 0f) * 0.25f
         ambient.color = shadow.copy(alpha = shadow.alpha * alpha * 9f / 255f)
-        ambient.blur(sigma(softness))
+        val ambientSigma = sigma(softness)
+        if (ambientSigma != lastAmbientSigma) {
+            ambient.blur(ambientSigma)
+            lastAmbientSigma = ambientSigma
+        }
         caster(canvas, outline, -outset, -outset, width * sx + outset, height * sy + outset,
             corner * sx + outset, corner * sy + outset, ambient)
 
@@ -62,7 +68,11 @@ private class BlurShadowRenderer(surfaceCount: Int) : CouiShadowRenderer {
         val left = -ratio * sx * width * 0.5f
         val top = -ratio * sy * lightY
         spot.color = shadow.copy(alpha = shadow.alpha * alpha)
-        spot.blur(sigma(lightRadius * ratio))
+        val spotSigma = sigma(lightRadius * ratio)
+        if (spotSigma != lastSpotSigma) {
+            spot.blur(spotSigma)
+            lastSpotSigma = spotSigma
+        }
         caster(canvas, outline, left, top, left + width * sx * scale, top + height * sy * scale,
             corner * sx * scale, corner * sy * scale, spot)
         canvas.restore()
