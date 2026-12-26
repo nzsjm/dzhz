@@ -932,6 +932,22 @@ class UnifiedSyncEngineTest {
     }
 
     @Test
+    fun `发布过程中切号即使快照相同也不应用或保存新基线`() = runTest {
+        val transport = FakeSyncTransport()
+        val baseline = MemoryBaselineStorage()
+        val host = FakeHost(listOf(account)).apply {
+            seed(StoreSnapshot("app_settings", mapOf("dark_mode" to StoreValue.S("dark"))))
+            partitionOf = { if (SyncPaths.STATE_FILE in transport.objects) "accB" else "accA" }
+        }
+        val engine = engineFor(transport, host, DeviceFormFactor.MOBILE_COMPACT, "mobile-001", baselineStorage = baseline)
+
+        assertIs<SyncOutcome.Failed>(engine.syncNow(SyncTrigger.MANUAL_SYNC))
+        assertTrue(SyncPaths.STATE_FILE in transport.objects)
+        val destKey = "${config.serverUrl.trimEnd('/')}|${config.remoteDir.trim('/')}|${config.username}"
+        assertTrue(baseline.load(destKey) == null)
+    }
+
+    @Test
     fun `发布前账号分区与同步开始时不一致则中止，不发布不应用且丢弃日志`() = runTest {
         val transport = FakeSyncTransport()
         val rollback = MemoryRollbackStorage()
