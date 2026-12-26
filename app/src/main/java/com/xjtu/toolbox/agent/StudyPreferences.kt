@@ -19,7 +19,12 @@ import kotlinx.coroutines.withContext
 private const val TARGETS = "targets"
 private val Context.studyPrefs get() = getSharedPreferences("pidai_study", Context.MODE_PRIVATE)
 
-internal fun Context.studyTargets(): Set<String> = studyPrefs.getStringSet(TARGETS, null).orEmpty()
+// 旧版跨端恢复可能把集合写成字符串。只在读取时兼容，不覆盖同时到来的同步结果。
+internal fun Context.studyTargets(): Set<String> = when (val raw = studyPrefs.all[TARGETS]) {
+    is Set<*> -> raw.filterIsInstance<String>().filterNot { it.isBlank() }.toSet()
+    is String -> raw.split(',', '\u0000').map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+    else -> emptySet()
+}
 
 internal fun Context.studyAccess(experimental: Boolean): StudyAccess {
     val notifications = getSystemService(NotificationManager::class.java)
@@ -41,13 +46,16 @@ internal fun Context.studyAccess(experimental: Boolean): StudyAccess {
 @Composable
 internal fun StudyPreferences() {
     val context = LocalContext.current
-    var selected by remember { mutableStateOf(context.studyTargets()) }
-    val running = StudyReminderService.running
+    val active = StudyReminderService.activeTargets
+    val running = active != null
+    var selection by remember(running) { mutableStateOf(context.studyTargets()) }
+    // 用本次绘制的快照启动，不能在异步处理点击时换成另一份名单。
+    val selected = active ?: selection
     // 仅本次设置页内选择。恢复名单、重启进程或系统服务已连接都不能替用户开启实验模式。
     var experimental by remember(running) { mutableStateOf(running && StudyReminderService.usingAccessibility) }
     var revision by remember { mutableIntStateOf(0) }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        selected = context.studyTargets()
+        selection = context.studyTargets()
         revision++
     }
     val access = remember(revision, selected, experimental, StudyAccessibilityService.connected) {
@@ -72,13 +80,16 @@ internal fun StudyPreferences() {
         },
         saveSelection = {
             context.studyPrefs.edit().putStringSet(TARGETS, it).apply()
-            selected = it
+            selection = it.toSet()
         },
         onAction = {
             val service = Intent(context, StudyReminderService::class.java)
             runCatching {
                 if (running) context.stopService(service)
-                else when (context.studyAccess(experimental)) {
+                else if (context.studyTargets() != selected) {
+                    selection = context.studyTargets()
+                    showBriefMessage("提醒应用已变化，请核对名单后重新开始")
+                } else when (context.studyAccess(experimental)) {
                     StudyAccess.NOTIFICATIONS -> {
                         val manager = context.getSystemService(NotificationManager::class.java)
                         val settings = if (manager?.areNotificationsEnabled() == true) {
@@ -93,7 +104,8 @@ internal fun StudyPreferences() {
                         Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${context.packageName}")),
                     )
                     StudyAccess.READY -> context.startService(
-                        service.putExtra(StudyReminderService.EXTRA_ACCESSIBILITY, experimental),
+                        service.putExtra(StudyReminderService.EXTRA_ACCESSIBILITY, experimental)
+                            .putStringArrayListExtra(StudyReminderService.EXTRA_TARGETS, ArrayList(selected)),
                     )
                 }
             }.onFailure { showBriefMessage("操作失败，请检查系统权限设置") }

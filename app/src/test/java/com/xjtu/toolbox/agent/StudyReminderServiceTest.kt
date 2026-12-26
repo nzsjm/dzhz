@@ -18,6 +18,30 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], application = Application::class)
 class StudyReminderServiceTest {
+    @Test fun legacyTargetStringsAreReadableAndDetachedFromSubsequentSync() {
+        val app = RuntimeEnvironment.getApplication()
+        val prefs = app.getSharedPreferences("pidai_study", android.content.Context.MODE_PRIVATE)
+        prefs.edit().putString("targets", "one.app,two.app\u0000three.app").commit()
+        val first = app.studyTargets()
+        prefs.edit().putString("targets", "other.app").commit()
+        assertEquals(setOf("one.app", "two.app", "three.app"), first)
+        assertEquals(setOf("other.app"), app.studyTargets())
+        prefs.edit().putInt("targets", 1).commit()
+        assertEquals(emptySet<String>(), app.studyTargets())
+    }
+
+    @Test fun startOnlyAcceptsTheDisplayedSetEvenIfSyncKeepsTheSameCount() {
+        val request = Intent().putStringArrayListExtra(StudyReminderService.EXTRA_TARGETS, arrayListOf("a", "b"))
+        val stored = mutableSetOf("b", "a")
+        val active = request.confirmedStudyTargets(stored)
+        stored.remove("b")
+        stored.add("c")
+        assertNull(request.confirmedStudyTargets(stored))
+        assertNull(request.confirmedStudyTargets(emptySet()))
+        assertNull(Intent().confirmedStudyTargets(stored))
+        assertEquals(setOf("a", "b"), active)
+    }
+
     @Test fun missingAccessNeverStartsForegroundOrRestarts() {
         val app = RuntimeEnvironment.getApplication()
         app.getSharedPreferences("pidai_study", android.content.Context.MODE_PRIVATE).edit()
@@ -25,7 +49,9 @@ class StudyReminderServiceTest {
         val controller = Robolectric.buildService(StudyReminderService::class.java).create()
         val service = controller.get()
         try {
-            assertEquals(Service.START_NOT_STICKY, service.onStartCommand(Intent(), 0, 1))
+            assertEquals(Service.START_NOT_STICKY, service.onStartCommand(
+                Intent().putStringArrayListExtra(StudyReminderService.EXTRA_TARGETS, arrayListOf("example.game")), 0, 1,
+            ))
             assertFalse(StudyReminderService.running)
             assertNull(shadowOf(service).lastForegroundNotification)
         } finally {

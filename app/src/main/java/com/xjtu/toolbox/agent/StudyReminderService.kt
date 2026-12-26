@@ -48,6 +48,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal fun Intent.confirmedStudyTargets(stored: Set<String>): Set<String>? =
+    getStringArrayListExtra(StudyReminderService.EXTRA_TARGETS)?.toSet()
+        ?.takeIf { it.isNotEmpty() && it == stored }
+
 /** 只由前台设置页启动。进程结束即结束本次督学，不开机自启。 */
 class StudyReminderService : Service(), SavedStateRegistryOwner {
     override val lifecycle = LifecycleRegistry(this)
@@ -67,9 +71,15 @@ class StudyReminderService : Service(), SavedStateRegistryOwner {
         if (intent == null || intent.action == STOP) {
             stopSelf()
         } else if (!running) {
-            val targets = studyTargets()
+            val targets = intent.confirmedStudyTargets(studyTargets())
+            // 点击到服务收到请求之间也可能自动同步。名单不一致时拒绝启动，不接管新名单。
+            if (targets == null) {
+                showBriefMessage("提醒应用已变化，请核对名单后重新开始")
+                stopSelf()
+                return START_NOT_STICKY
+            }
             val experimental = intent.getBooleanExtra(EXTRA_ACCESSIBILITY, false)
-            if (targets.isEmpty() || studyAccess(experimental) != StudyAccess.READY) {
+            if (studyAccess(experimental) != StudyAccess.READY) {
                 stopSelf()
                 return START_NOT_STICKY
             }
@@ -77,7 +87,7 @@ class StudyReminderService : Service(), SavedStateRegistryOwner {
                 try {
                     startNotification()
                     usingAccessibility = experimental
-                    running = true
+                    activeTargets = targets
                     val reminder = StudyReminder(targets)
                     if (experimental) monitorWindows(reminder) else monitorUsage(reminder)
                 } catch (cancelled: CancellationException) {
@@ -267,7 +277,7 @@ class StudyReminderService : Service(), SavedStateRegistryOwner {
     override fun onTaskRemoved(rootIntent: Intent?) = stopSelf()
 
     override fun onDestroy() {
-        running = false
+        activeTargets = null
         usingAccessibility = false
         lifecycle.currentState = Lifecycle.State.DESTROYED
         hideBubble()
@@ -276,11 +286,13 @@ class StudyReminderService : Service(), SavedStateRegistryOwner {
     }
 
     companion object {
+        internal const val EXTRA_TARGETS = "study.targets"
         internal const val EXTRA_ACCESSIBILITY = "study.accessibility"
         internal var usingAccessibility = false
             private set
         private const val STOP = "study.stop"
-        var running by mutableStateOf(false)
+        val running: Boolean get() = activeTargets != null
+        internal var activeTargets by mutableStateOf<Set<String>?>(null)
             private set
     }
 }
