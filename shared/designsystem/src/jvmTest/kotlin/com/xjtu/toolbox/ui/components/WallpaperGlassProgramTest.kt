@@ -1,5 +1,7 @@
 package com.xjtu.toolbox.ui.components
 
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas
@@ -16,7 +18,13 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalComposeUiApi::class)
 class WallpaperGlassProgramTest {
+    init {
+        // 单独跑用例时也先登记 Compose 的 JVM 位图实现。
+        ImageComposeScene(1, 1) {}.close()
+    }
+
     private class RecordingShader(val delegate: RuntimeShader) : RuntimeShader by delegate {
         val writes = mutableListOf<String>()
 
