@@ -129,8 +129,10 @@ jobs:
           mem_mb=$(($(sysctl -n hw.memsize) / 1024 / 1024))
           if [ "$mem_mb" -ge 12000 ]; then
             konan_xmx="8g"
+            lean_release="false"
           else
-            konan_xmx="5500m"
+            konan_xmx="3500m"
+            lean_release="true"
           fi
           cat > ~/.gradle/gradle.properties <<EOF
           org.gradle.jvmargs=-Xmx1280m -XX:MaxMetaspaceSize=384m -XX:+UseG1GC -Dfile.encoding=UTF-8
@@ -139,8 +141,9 @@ jobs:
           org.gradle.configuration-cache=false
           kotlin.native.disableCompilerDaemon=true
           kotlin.native.jvmArgs=-Xmx${konan_xmx} -XX:+UseG1GC
+          toolbox.ios.leanReleaseLink=${lean_release}
           EOF
-          echo "Using konan_xmx=${konan_xmx} on ${mem_mb} MB runner for configuration=${IOS_CONFIG}"
+          echo "Using konan_xmx=${konan_xmx}, lean_release=${lean_release} on ${mem_mb} MB runner for configuration=${IOS_CONFIG}"
           xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
             -configuration "$IOS_CONFIG" -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build/xcode ARCHS=arm64 ONLY_ACTIVE_ARCH=NO \
