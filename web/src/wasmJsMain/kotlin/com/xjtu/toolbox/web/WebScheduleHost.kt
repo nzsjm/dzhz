@@ -85,7 +85,7 @@ internal class WebScheduleHost(
     override fun cache(accountId: String?): ScheduleCacheStore =
         KeyValueScheduleCacheStore(keyValueStore(SCHEDULE_CACHE_STORE))
 
-    private val localCourses = KeyValueCustomCourseStore(keyValueStore(CUSTOM_COURSE_STORE))
+    private val localCourses = KeyValueCustomCourseStore(WebCourseRowsStore(keyValueStore(CUSTOM_COURSE_STORE)))
     override val customCourses = WebCustomCourses(localCourses, access)
 
     suspend fun unassignedCourses(): List<CustomCourse> = localCourses.snapshotForAppend("")

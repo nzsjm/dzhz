@@ -156,7 +156,7 @@ private fun UnassignedCourses(
         }
     }
     if (pending.isEmpty()) return
-    WebGapNote("此浏览器有 ${pending.size} 条旧版自建日程未分配账号。确认都属于你后，可将所有学期的这些日程归入${owner.label}。暂不归入会保留原数据。")
+    WebGapNote("此浏览器有 ${pending.size} 条旧版自建日程未分配账号。确认都属于你后，可将所有学期的这些日程归入${owner.label}。暂不归入会保留原数据。请先刷新其他标签页，旧版后续编辑不会同步到新版。")
     Row(Modifier.padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         TextLink(text = "暂不归入", enabled = !busy, onClick = { pending = emptyList() })
         TextLink(text = "归入当前账号", enabled = !busy, onClick = {
