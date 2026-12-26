@@ -143,7 +143,7 @@ internal class WebHomeHost(
     override val showsCampusWeather: Boolean = false,
 ) : HomeHost {
 
-    override val appVersion: String = WebArchiveHost.APP_VERSION
+    override val appVersion: String = WebBuildConfig.VERSION_NAME
     override val translationSources: List<L10nTbdSource> get() = listOf(AttendanceStrings)
 
     /** 六块（九块里不列 `BULLETIN_BAR` / `GLANCE` / `QUICK_ACTIONS`）。 */
