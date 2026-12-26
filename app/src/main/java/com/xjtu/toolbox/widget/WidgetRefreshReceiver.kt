@@ -24,11 +24,11 @@ import java.util.concurrent.TimeUnit
 class WidgetRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> return refreshAll(context)
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_TIME_CHANGED -> return refreshAllWidgets(context)
             Intent.ACTION_MY_PACKAGE_REPLACED -> Unit
             else -> return
         }
-        refreshAll(context)
+        refreshAllWidgets(context)
         WorkManager.getInstance(context).enqueueUniqueWork(
             "widget_refresh_after_update",
             ExistingWorkPolicy.REPLACE,
@@ -38,21 +38,23 @@ class WidgetRefreshReceiver : BroadcastReceiver() {
 
     class Delayed(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
         override suspend fun doWork(): Result {
-            refreshAll(applicationContext)
+            refreshAllWidgets(applicationContext)
             return Result.success()
         }
     }
+}
 
-    private companion object {
-        fun refreshAll(context: Context) {
-            runCatching {
-                ScheduleWidgetUpdater.requestUpdate(context, resetToToday = false)
-                CampusCardWidgetUpdater.requestUpdate(context)
-                NoticeWidgetUpdater.requestUpdate(context)
-                TodoWidgetUpdater.requestUpdate(context)
-                // 智能卡片按「此刻」判场景，换包 / 改时区 / 改系统时间之后必须重算一遍
-                SmartWidgetUpdater.requestUpdate(context)
-            }
-        }
+/** 启动、换包、校时共用一批。课表和校园卡都不再各发一次智能卡广播，刷卡提醒仍要重排。 */
+internal fun refreshAllWidgets(
+    context: Context,
+    syncSwipe: (Context) -> Unit = { com.xjtu.toolbox.notification.SwipeReminders.requestSync(it) },
+) {
+    runCatching {
+        ScheduleWidgetUpdater.requestUpdate(context, resetToToday = false, refreshSmartWidget = false)
+        CampusCardWidgetUpdater.requestUpdate(context, refreshSmartWidget = false)
+        SmartWidgetUpdater.requestUpdate(context)
+        syncSwipe(context)
+        NoticeWidgetUpdater.requestUpdate(context)
+        TodoWidgetUpdater.requestUpdate(context)
     }
 }

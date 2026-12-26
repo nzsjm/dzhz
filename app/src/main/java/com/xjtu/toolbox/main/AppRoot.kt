@@ -54,10 +54,6 @@ import com.xjtu.toolbox.onboarding.OnboardingStore
 import com.xjtu.toolbox.shell.rememberSharedPageWallpaper
 import com.xjtu.toolbox.shell.forRoute
 import com.xjtu.toolbox.ui.components.ThemedLoader
-import com.xjtu.toolbox.widget.CampusCardWidgetUpdater
-import com.xjtu.toolbox.widget.NoticeWidgetUpdater
-import com.xjtu.toolbox.widget.ScheduleWidgetUpdater
-import com.xjtu.toolbox.widget.TodoWidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -632,12 +628,7 @@ private fun rememberSessionRestore(loginState: AppLoginState, demo: DemoSchedule
             return@LaunchedEffect
         }
         // 升级后旧的小组件实例点击行为滞后，重建一次
-        runCatching {
-            ScheduleWidgetUpdater.requestUpdate(context, resetToToday = false)
-            CampusCardWidgetUpdater.requestUpdate(context)
-            NoticeWidgetUpdater.requestUpdate(context)
-            TodoWidgetUpdater.requestUpdate(context)
-        }
+        com.xjtu.toolbox.widget.refreshAllWidgets(context)
         onReady()
         restore.run()
     }
