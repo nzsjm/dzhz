@@ -50,9 +50,7 @@ internal fun IosBrowserPage(context: IosPageContext, route: AppRoute.Browser) {
     BackHandler(enabled = true) { if (!page.back()) context.back() }
 
     fun useLink(action: (String) -> Unit) {
-        // 单页应用刚换地址时，通知可能还在排队。分享前同步核对一次。
-        page.sync()
-        val link = page.publicLink()
+        val link = page.currentPublicLink()
         if (link != null) action(link) else showBriefMessage("当前网页地址无法转发")
     }
 
