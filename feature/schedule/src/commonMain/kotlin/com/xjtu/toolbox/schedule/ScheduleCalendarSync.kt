@@ -479,7 +479,7 @@ internal class ScheduleCalendarSync(
                 loadedAccountId = expected.accountId
                 if (latestPlan.hasMutations) host.onSystemCalendarChanged()
                 val toast = if (expected.enableAutoSyncOnConfirm) {
-                    if (latestPlan.hasMutations) "已开启自动同步 · $summaryText" else "已开启自动同步，当前课表已是最新"
+                    if (latestPlan.hasMutations || latestPlan.preservedReminderCount > 0) "已开启自动同步 · $summaryText" else "已开启自动同步，当前课表已是最新"
                 } else {
                     if (latestPlan.hasMutations) "已同步整学期课表 · $summaryText" else summaryText
                 }
@@ -798,13 +798,17 @@ internal class ScheduleCalendarSync(
             if (plan.updateCount > 0) add("更新 ${plan.updateCount} 条")
             if (plan.removeCount > 0) add("清理 ${plan.removeCount} 条")
             if (plan.protectedCount > 0) add("保留手动修改 ${plan.protectedCount} 条")
+            if (plan.preservedReminderCount > 0) add(plan.reminderNotice())
         }.joinToString("，").ifEmpty { "已是最新" }
 
         private fun upToDateSummary(plan: CalendarSyncBatchPlan, sessionCount: Int): String =
-            if (plan.protectedCount > 0) "已是最新（保留 ${plan.protectedCount} 条手动修改）"
+            if (plan.preservedReminderCount > 0) formatPlanSummary(plan)
+            else if (plan.protectedCount > 0) "已是最新（保留 ${plan.protectedCount} 条手动修改）"
             else "已是最新（共 $sessionCount 节）"
     }
 }
+
+private fun CalendarSyncBatchPlan.reminderNotice() = "${preservedReminderCount} 条日程的提醒未同步，请在系统日历核对"
 
 @Composable
 internal fun ScheduleTermCalendarSyncDialog(sync: ScheduleCalendarSync) {
@@ -854,6 +858,7 @@ internal fun ScheduleTermCalendarSyncDialog(sync: ScheduleCalendarSync) {
                         buildString {
                             append("新增 ${plan.insertCount} 条，更新 ${plan.updateCount} 条，清理 ${plan.removeCount} 条，未变 ${plan.unchangedCount} 条")
                             if (plan.protectedCount > 0) append("，跳过手动修改 ${plan.protectedCount} 条")
+                            if (plan.preservedReminderCount > 0) append("，${plan.reminderNotice()}")
                         },
                         color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         fontSize = AppFontSize.Footnote,

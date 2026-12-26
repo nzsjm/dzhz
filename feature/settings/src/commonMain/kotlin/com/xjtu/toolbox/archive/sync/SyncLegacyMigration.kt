@@ -15,7 +15,7 @@ import com.xjtu.toolbox.archive.StoreValue
 import com.xjtu.toolbox.util.AppJson
 import com.xjtu.toolbox.util.Sha256
 
-/** 远端快照 / 旧版 `dzhz-archive.zip` 与 [SyncBundle]、标准 预览包之间的转换。 */
+/** 远端快照 / 旧版 `dzhz-archive.zip` 与 [SyncBundle]、标准预览包之间的转换。 */
 internal object SyncLegacyMigration {
 
     fun bundleFromArchiveEntries(

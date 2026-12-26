@@ -44,6 +44,15 @@ class TermCalendarSyncTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun preservedReminderMismatchIsNotReportedAsUpToDate() {
+        val plan = CalendarSyncBatchPlan(
+            CalendarSyncDestination("课表", 7, "app", isAppOwned = true),
+            emptyList(), emptyList(), unchangedCount = 1, protectedCount = 0, preservedReminderCount = 1,
+        )
+        assertEquals("1 条日程的提醒未同步，请在系统日历核对", ScheduleCalendarSync.formatPlanSummary(plan))
+    }
+
     private class FakeWriter : SystemCalendarWriter {
         var readGranted = true
         var writeGranted = true

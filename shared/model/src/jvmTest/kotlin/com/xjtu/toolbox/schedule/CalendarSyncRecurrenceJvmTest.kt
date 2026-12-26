@@ -94,6 +94,27 @@ class CalendarSyncRecurrenceJvmTest {
     }
 
     @Test
+    fun retryAfterMissingReceiptRepairsDroppedAlarmAndReportsForeignAlarms() {
+        val desired = slots(lecture)
+        val change = plan(desired).changes.single()
+        fun retry(actual: List<Int>): CalendarSyncBatchPlan {
+            calendar[change.key] = listOf(CalendarSyncSnapshot(1, change.fields, reminders = actual))
+            return buildTermSyncPlan(
+                destination, desired, calendar, managed(),
+                reminders = CalendarReminderPolicy(listOf(10), emptyMap()), recurrenceAccountId = owner,
+            )
+        }
+        val missing = retry(emptyList())
+        assertEquals(listOf(10), missing.changes.single().reminders)
+        assertEquals(0, missing.preservedReminderCount)
+        val different = retry(listOf(30))
+        assertFalse(different.hasMutations)
+        assertTrue(different.recoveredReminders.isEmpty())
+        assertEquals(1, different.preservedReminderCount)
+        assertEquals(0, retry(listOf(10)).preservedReminderCount)
+    }
+
+    @Test
     fun committedUpdateWithStaleReceiptCanBeRecovered() {
         val desired = slots(lecture)
         commit(desired, plan(desired))

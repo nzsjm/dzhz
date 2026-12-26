@@ -125,6 +125,8 @@ data class CalendarSyncBatchPlan(
     /** 本次写入的重复日程所覆盖的后续课次，平台需在写锁内检查没有并发写入的单周记录。 */
     val seriesMembers: Set<CalendarSyncKey> = emptySet(),
     val recoveredReminders: Map<String, List<Int>> = emptyMap(),
+    /** 和所选提醒不一致，又不能确认由本应用写入的日程数，不抢回用户的提醒。 */
+    val preservedReminderCount: Int = 0,
 ) {
     val insertCount: Int get() = changes.count { it.previous == null }
     val updateCount: Int get() = changes.count { it.previous != null }
@@ -756,6 +758,7 @@ private fun planTermChanges(
     val removals = mutableListOf<CalendarSyncRemoval>()
     val unchangedUids = mutableSetOf<String>()
     var protectedCount = 0
+    var preservedReminderCount = 0
 
     for ((key, fields) in desired.entries.sortedBy { it.value.startMs }) {
         if (key in protectedKeys) {
@@ -766,6 +769,10 @@ private fun planTermChanges(
         check(matches.size <= 1) { "系统日历中有重复记录，无法确认归属" }
         val previous = matches.singleOrNull()
         val reminder = reminders?.changeFor(key.uid, previous)
+        // 例如系统写入了别的提醒值，重试时没有可核对的回执。保留实际值，但不能把它报成同步成功。
+        if (previous != null && reminders != null && reminder == null && previous.reminders != reminders.desired) {
+            preservedReminderCount++
+        }
         when {
             // 写过、现在没了：用户自己删的，不再加回来
             previous == null && destination.calendarId != null && key.uid in managedSnapshots -> protectedCount++
@@ -798,6 +805,7 @@ private fun planTermChanges(
         unchangedCount = unchangedUids.size,
         protectedCount = protectedCount,
         unchangedUids = unchangedUids,
+        preservedReminderCount = preservedReminderCount,
         unchangedSeries = desired.filter { (key, fields) -> key.uid in unchangedUids && fields.recurrence != null }
             .mapKeys { it.key.uid },
     )
