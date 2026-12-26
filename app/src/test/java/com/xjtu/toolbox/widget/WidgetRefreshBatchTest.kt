@@ -4,6 +4,7 @@ import android.content.ContextWrapper
 import android.content.Intent
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -32,5 +33,20 @@ class WidgetRefreshBatchTest {
             schedules.forEach { assertFalse(it.getBooleanExtra(ScheduleWidgetUpdater.EXTRA_RESET_TO_TODAY, true)) }
         }
         assertEquals(2, syncs)
+    }
+
+    @Test
+    fun twentyDayChangesOnlyRefreshWidgetsUsingTheSelectedDay() {
+        repeat(20) { index ->
+            val action = if (index < 10) ScheduleWidgetUpdater.ACTION_DAY_NEXT else ScheduleWidgetUpdater.ACTION_DAY_PREV
+            assertTrue(ScheduleWidgetUpdater.handleAction(context, action))
+        }
+        assertEquals(20, broadcasts.size)
+        broadcasts.forEach {
+            assertEquals(ScheduleWidget2x2Provider::class.java.name, it.component?.className)
+            assertEquals(ScheduleWidgetUpdater.ACTION_REFRESH, it.action)
+            assertFalse(it.getBooleanExtra(ScheduleWidgetUpdater.EXTRA_RESET_TO_TODAY, true))
+        }
+        assertFalse(ScheduleWidgetUpdater.handleAction(context, ScheduleWidgetUpdater.ACTION_REFRESH))
     }
 }
