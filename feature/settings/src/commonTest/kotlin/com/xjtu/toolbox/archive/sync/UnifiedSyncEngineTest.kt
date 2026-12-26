@@ -649,6 +649,60 @@ class UnifiedSyncEngineTest {
     private val appointment = """{"id":7,"accountId":"2210000001","termCode":"2025-2026-2","courseName":"预约","dayOfWeek":1,"startSection":1,"endSection":1,"weekBits":"1","createdAt":5,"startMinuteOfDay":480,"endMinuteOfDay":490}"""
     private val sectionKey = listOf(account.accountId, "2025-2026-2", "预约", "1", "1", "1", "1", "5").joinToString("\u0001")
 
+    // 旧端按 Int 解码，不检查版本值，解不开就会在读取 state.json 时停止。
+    @kotlinx.serialization.Serializable
+    private data class LegacyStateHeader(val schemaVersion: Int = 1)
+
+    @Test
+    fun `两端各一条分钟预约合并后阻止旧端读写 只剩一条也不降级`() = runTest {
+        val transport = FakeSyncTransport()
+        val second = appointment.replace("480", "495").replace("490", "505")
+        val phone = FakeHost(listOf(account)).apply { seedFile("", coursePath, "[$appointment]") }
+        val tablet = FakeHost(listOf(account)).apply { seedFile("", coursePath, "[$second]") }
+        val phoneSync = engineFor(transport, phone, DeviceFormFactor.MOBILE_COMPACT, "phone")
+        val tabletSync = engineFor(transport, tablet, DeviceFormFactor.TABLET_WIDE, "tablet")
+        fun state() = transport.objects.getValue(SyncPaths.STATE_FILE).bytes
+        fun legacyVersion() = runCatching { AppJson.decodeFromString<LegacyStateHeader>(state().decodeToString()) }.getOrNull()
+        assertIs<SyncOutcome.Synced>(phoneSync.syncNow(SyncTrigger.MANUAL_SYNC))
+        assertEquals(1, legacyVersion()?.schemaVersion)
+        val old = state()
+        transport.stateConflictBudget = 1
+        assertIs<SyncOutcome.Synced>(tabletSync.syncNow(SyncTrigger.MANUAL_SYNC))
+        assertEquals(null, legacyVersion())
+        assertEquals(2, SyncLegacyMigration.decodeState(state())?.schemaVersion)
+        val preview = fakeZip.decode(phoneSync.downloadForPreview().getOrThrow())
+        assertEquals(2, assertIs<ArchiveInspection.Ok>(StoreArchive.inspect(archiveSourceOfBytes(preview))).manifest.version)
+        assertIs<SyncOutcome.Synced>(phoneSync.syncNow(SyncTrigger.MANUAL_SYNC))
+        val both = checkNotNull(phone.file("", coursePath))
+        assertTrue("480" in both && "495" in both)
+        assertIs<SyncOutcome.UpToDate>(phoneSync.syncNow(SyncTrigger.MANUAL_SYNC))
+
+        tablet.seedFile("", coursePath, "[$appointment]")
+        assertIs<SyncOutcome.Synced>(tabletSync.syncNow(SyncTrigger.MANUAL_SYNC))
+        assertEquals(2, SyncLegacyMigration.decodeState(state())?.schemaVersion)
+        assertEquals(null, legacyVersion())
+
+        // 模拟远端被旧快照还原。不能把缺行当成主动删除，也不能发布新的合并结果。
+        transport.putDirect(SyncPaths.STATE_FILE, old)
+        transport.putPaths.clear()
+        transport.getPaths.clear()
+        val failure = assertIs<SyncOutcome.Failed>(phoneSync.syncNow(SyncTrigger.MANUAL_SYNC))
+        assertTrue("版本已回退" in failure.message)
+        assertEquals(listOf(SyncPaths.STATE_FILE), transport.getPaths)
+        assertTrue(transport.putPaths.isEmpty())
+        assertEquals(both, phone.file("", coursePath))
+    }
+
+    @Test
+    fun `旧版同步目录兼容缺省版本 拒绝无法识别的版本`() {
+        fun read(version: String) = SyncLegacyMigration.decodeState("""{"schemaVersion":$version}""".encodeToByteArray())
+        assertEquals(1, SyncLegacyMigration.decodeState("{}".encodeToByteArray())?.schemaVersion)
+        assertEquals(1, read("1")?.schemaVersion)
+        assertEquals(2, read("""{"major":2}""")?.schemaVersion)
+        assertEquals(null, read("2"))
+        assertEquals(null, read("""{"major":3}"""))
+    }
+
     private fun legacyRowHashes(): Map<String, String> {
         val row = ArchiveFile("", coursePath, "[$appointment]")
         val hash = SyncRowMerger.hashLocalRows(listOf(row)).values.single()

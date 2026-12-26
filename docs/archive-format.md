@@ -24,7 +24,7 @@
 | 字段 | 说明 |
 |---|---|
 | `format` | 固定 `xjtu-toolbox-archive` |
-| `version` | 当前为 `1`；不认识就报错，端内不做任何改动 |
+| `version` | 普通档案为 `1`，旧节次键会合并多条日程时为 `2`。遇到未知版本，导入在写入前停止 |
 | `createdAt` | ISO-8601 带时区 |
 | `createdBy` | `android` / `ios` / `desktop-linux` / `desktop-windows` / `desktop-macos` / `web` / `serve` |
 | `appVersion` | 导出端的版本文本 |
@@ -33,6 +33,8 @@
 | `stores[]` / `files[]` | 存档内出现的 store 名与文件相对路径，按码点升序 |
 | `redacted[]` | 按策略剔除的条目，导入端据此提示哪些内容没有带过来 |
 | `ttlClass` | 可缺省，仅作提示，TTL 由读取方代码决定 |
+
+只有同一个自建日程文件中出现旧版无法区分的行，导出时才把根目录的 `manifest.version` 升到 `2`。例如，两条预约的账号、学期、名称、星期、节次、周次、创建时刻都相同，但起止分钟不同。一条只记节次、另一条有精确分钟时也一样。相同业务键的重复行和单个精确预约仍使用 `1`。各 store 文件保持版本 `1`，行数组内容不变。旧版导入器会在预览时报告不认识版本 `2`，升级后即可恢复。
 
 ## `stores/<store>.json`
 
@@ -71,7 +73,7 @@
 | `accounts/<suffix>/files/profile/avatar_custom.jpg` | 用户自定义头像（二进制原始字节，不经 UTF-8 编解码） |
 | `global/files/themes/<themeId>/`（预留） | 自定义/混搭主题包预留（`theme.json` 及旁侧图片/字体资源） |
 
-二进制文件（后缀不区分大小写匹配 `.jpg`、`.jpeg`、`.png`、`.webp`、`.gif`、`.ttf`、`.otf`、`.woff2`）按原始字节进出 zip 与目录，不经 UTF-8 编解码；档案格式版本仍保持 `1`（`ARCHIVE_VERSION = 1`）。`manifest.files[]` 同时列出文本与二进制相对路径，按码点升序。
+二进制文件（后缀不区分大小写匹配 `.jpg`、`.jpeg`、`.png`、`.webp`、`.gif`、`.ttf`、`.otf`、`.woff2`）按原始字节进出 zip 与目录，不经 UTF-8 编解码。二进制文件本身不改变档案版本。`manifest.files[]` 同时列出文本与二进制相对路径，按码点升序。
 
 数组按固定键排序输出，不依赖数据库返回顺序。
 
@@ -106,7 +108,7 @@ Android 启动时只认迁移队列 `files/archive/`：处理完的档案挪进 
 
 ## WebDAV 自动同步目录布局
 
-多端自动同步共用同一个 `<rootUrl>/<remoteDir>/` 目录（与单包备份 `dzhz-archive.zip` 位于同一目录下，格式版本仍保持 `ARCHIVE_VERSION = 1`）：
+多端自动同步和单包备份 `dzhz-archive.zip` 共用同一个 `<rootUrl>/<remoteDir>/` 目录。
 
 ```
 <rootUrl>/<remoteDir>/
@@ -117,7 +119,9 @@ Android 启动时只认迁移队列 `files/archive/`：处理完的档案挪进 
 ```
 
 - **旧版迁移**：远端不存在 `state.json` 但存在 `dzhz-archive.zip` 时，首次同步或预览自动读取旧包并按三方合并平滑迁移到 `state.json` + `shared/snapshot-*.zip`；旧包不主动删除。
-- **分钟级预约兼容性**　升级后的首次合并会用旧节次键和原有行哈希识别未改动的预约，保留尚未同步的删除。合并成功后按分钟区间保存新基线。旧客户端无法区分同名、同节次、同一时刻创建且仅分钟区间不同的预约，写回时可能合并多条记录。使用这类预约前，请先升级所有参与同步的客户端。旧版已合并丢失的记录需要从仍保留明细的备份恢复。
+- **分钟级预约兼容性**　升级后的首次合并会用旧节次键和原有行哈希识别未改动的预约，保留尚未同步的删除。合并成功后按分钟区间保存新基线。旧版已经合并丢失的记录需要从仍保留明细的备份恢复。
+- **同步目录升级**　首次发布包含上述冲突行的合并快照时，`state.json` 的 `schemaVersion` 从整数 `1` 升为对象 `{"major":2}`。缺省值仍为 `1`。旧客户端按整数读取且不检查数值，所以只写数字 `2` 无法阻止旧端覆盖明细。遇到对象时旧版会报告“远端 state.json 格式无效”，此时应升级客户端，切勿删除或手改远端文件。
+- **防止版本回退**　目录升级后，即使只剩一条预约，后续同步仍沿用新版协议。成功同步过新版目录的设备还会在本机基线中保存最低版本。发现远端目录变回旧版或缺少 `state.json`，同步会在合并前停止，避免误把缺行当成删除。请恢复完整的新版同步目录，或改用新的空目录。
 - **并发与回滚**：写 `state.json` 采用 `If-Match` 乐观锁与 `412` 重试；本地写回前记录最近 3 次回滚快照（`sync_rollback/patches.json`），支持一键撤销。
 - **Android 旁挂时间戳店**：Android 用独立 SharedPreferences `archive_written_at`（`ArchiveRegistry.WRITTEN_AT_STORE`）记录各键最近写入时间，以支持按 `at` 做跨端合并；该店标为 `excluded`，**永不进入存档、同步快照或系统备份**（`data_extraction_rules.xml` 已排除）。
 

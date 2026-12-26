@@ -91,6 +91,21 @@ object ArchiveRowFamilies {
         } else key
     }
 
+    /** 旧读者会把同一节次键的多条不同预约压成一条。仅在确有冲突时要求升级。 */
+    internal fun requiresMinuteKeys(files: List<ArchiveFile>): Boolean {
+        for (file in files) {
+            if (file.relPath != CUSTOM_COURSES_REL) continue
+            val first = mutableMapOf<String, String>()
+            for (element in parseRows(file.content).orEmpty()) {
+                val row = element as? JsonObject ?: continue
+                val section = courseSectionKey(row) ?: continue
+                val key = customCourseKey(row) ?: continue
+                if (first.getOrPut(section) { key } != key) return true
+            }
+        }
+        return false
+    }
+
     // 旧档缺两列，Room 和 CustomCourse 解码后则是两个 -1。残缺或非法的区间不能证明是旧档。
     private fun JsonObject.sectionOnly() =
         ("startMinuteOfDay" !in this && "endMinuteOfDay" !in this) ||

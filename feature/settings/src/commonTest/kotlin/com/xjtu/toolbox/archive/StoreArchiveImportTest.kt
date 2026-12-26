@@ -94,10 +94,30 @@ class StoreArchiveImportTest {
             startMinuteOfDay = 480, endMinuteOfDay = 490,
         )
         val second = first.copy(id = 9, startMinuteOfDay = 495, endMinuteOfDay = 505)
+        // 无冲突的档案仍供 v1 读取。旧行与精确行共存时也不能让旧端压成一条。
+        fun version(vararg rows: CustomCourse): Int {
+            val file = ArchiveFile("", family.relPath, AppJson.encodeToString(rows.toList()))
+            return assertIs<ArchiveInspection.Ok>(StoreArchive.inspect(sourceOfArchive(emptyList(), listOf(file)))).manifest.version
+        }
+        assertEquals(1, version(first))
+        assertEquals(1, version(first, first.copy(id = 9)))
+        assertEquals(1, version(first, second.copy(createdAt = now + 1)))
+        assertEquals(2, version(first, second.copy(startMinuteOfDay = -1, endMinuteOfDay = -1)))
         // 除完整复现外，单独验证只有开始或结束分钟不同的情况。
         for (other in listOf(second, second.copy(startMinuteOfDay = 480), first.copy(id = 9, startMinuteOfDay = 485))) {
             val content = AppJson.encodeToString(listOf(first, other))
             val source = sourceOfArchive(emptyList(), listOf(ArchiveFile("", family.relPath, content)))
+            // 旧端导入先按 manifest.version == 1 校验。不能进入会吞掉第二条预约的旧合并逻辑。
+            assertEquals(2, ArchiveCodec.decodeManifest(assertNotNull(source.readManifest())).version)
+            assertEquals(2, assertIs<ArchiveInspection.Ok>(StoreArchive.inspect(source)).manifest.version)
+            // 历史 v1 包本来就可能含两行，新端也要完整读取。
+            val legacy = object : ArchiveSource by source {
+                override fun readManifest() = ArchiveCodec.encodeManifest(
+                    ArchiveCodec.decodeManifest(checkNotNull(source.readManifest())).copy(version = 1),
+                )
+            }
+            val restored = assertIs<ImportResult.Ok>(StoreArchive.import(legacy, MemoryTarget()))
+            assertEquals(RowFamilyChange(family, 2, 0, 0, 0), restored.rows.single())
             for (mode in ArchiveImportMode.entries) {
                 val target = MemoryTarget()
                 fun restore() = assertIs<ImportResult.Ok>(StoreArchive.import(source, target, mode)).rows.single()

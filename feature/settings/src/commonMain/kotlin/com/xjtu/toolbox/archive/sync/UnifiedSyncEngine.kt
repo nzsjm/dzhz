@@ -3,6 +3,7 @@ package com.xjtu.toolbox.archive.sync
 import com.xjtu.toolbox.archive.ArchiveRegistry
 import com.xjtu.toolbox.archive.ArchiveRegistry.DeviceFormFactor
 import com.xjtu.toolbox.archive.ArchiveRegistry.SyncClass
+import com.xjtu.toolbox.archive.ArchiveRowFamilies
 import com.xjtu.toolbox.core.net.webdav.RemoteBackupMeta
 import com.xjtu.toolbox.core.net.webdav.WebDavClient
 import com.xjtu.toolbox.core.net.webdav.WebDavConfig
@@ -113,6 +114,10 @@ class UnifiedSyncEngine(
             val target = provider.importTarget()
             val supportsRowFamily = target::supportsRowFamily
             val baseline = reconcileBaseline ?: baselineStorage.load(destKey)
+            val remoteVersion = fetched.state?.schemaVersion ?: 1
+            if (baseline != null && remoteVersion < baseline.minimumSchemaVersion) {
+                return failWithBackoff("远端同步版本已回退，请先恢复支持分钟预约的同步目录或改用新目录")
+            }
             val local = runCatching { SyncBundleBuilder.buildLocalBundle(provider, options) }
                 .getOrElse {
                     if (it is CancellationException) throw it
@@ -121,16 +126,18 @@ class UnifiedSyncEngine(
             // 账号分区在本轮取快照时记下，发布前再核对（partition 为 null 的端不分区，不校验）
             val startPartition = runCatching { provider.importTarget().rowAccountPartition() }.getOrNull()
             val fastUpToDate = reconcileBaseline == null && runCatching {
-                fetched.state != null && SyncBundleBuilder.isFastUpToDate(
-                    baseline,
-                    fetched.state,
-                    local,
-                    options,
-                    formFactor,
-                    supportsBinaryFiles = provider.supportsBinaryFiles,
-                    supportsSessions = provider.supportsSessions,
-                    supportsRowFamily = supportsRowFamily,
-                )
+                fetched.state != null && baseline?.minimumSchemaVersion == remoteVersion &&
+                    (remoteVersion != 1 || !ArchiveRowFamilies.requiresMinuteKeys(local.files)) &&
+                    SyncBundleBuilder.isFastUpToDate(
+                        baseline,
+                        fetched.state,
+                        local,
+                        options,
+                        formFactor,
+                        supportsBinaryFiles = provider.supportsBinaryFiles,
+                        supportsSessions = provider.supportsSessions,
+                        supportsRowFamily = supportsRowFamily,
+                    )
             }.getOrElse {
                 if (it is CancellationException) throw it
                 return failWithBackoff(it.message ?: "校验本地同步快照失败", it)
@@ -175,8 +182,12 @@ class UnifiedSyncEngine(
                     merge.reason, merge.deletedKeysCount, merge.localTotalKeys, merge.localAccounts, merge.remoteAccounts,
                 )
             }
-            val ok = merge as MergeOutcome.Ok
-            val shouldPush = ok.remoteChanged || fetched.state == null || fetched.migratedLegacy
+            // 目录一旦升级就保持新版。即使删到只剩一条，离线设备也可能还保有另一条预约。
+            val merged = merge as MergeOutcome.Ok
+            val upgrade = remoteVersion == 1 && ArchiveRowFamilies.requiresMinuteKeys(merged.mergedSharedFiles)
+            val version = if (upgrade) MINUTE_SYNC_VERSION else remoteVersion
+            val ok = merged.copy(nextBaseline = merged.nextBaseline.copy(minimumSchemaVersion = version))
+            val shouldPush = upgrade || ok.remoteChanged || fetched.state == null || fetched.migratedLegacy
             val nextRev = if (shouldPush) (fetched.state?.rev ?: 0L) + 1L else fetched.state!!.rev
             val ts = nowMs()
             if (!shouldPush) {
