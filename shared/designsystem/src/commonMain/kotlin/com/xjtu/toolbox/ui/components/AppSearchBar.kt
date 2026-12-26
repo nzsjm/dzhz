@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import com.xjtu.toolbox.ui.skin.drawSkinArt
 import com.xjtu.toolbox.ui.skin.LocalSkinTone
@@ -33,7 +34,7 @@ import top.yukonga.miuix.kmp.basic.SearchBar
 fun AppSearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    label: String = "搜索",
+    label: String = CommonStrings.current.search,
     modifier: Modifier = Modifier,
     onSearch: (String) -> Unit = {}
 ) {

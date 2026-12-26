@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.platform
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -53,7 +54,7 @@ internal sealed interface TextSave {
 
 internal fun TextSave.message(fileName: String): String = when (this) {
     is TextSave.Saved -> saveTextMessage(name, true)
-    is TextSave.Download -> "已交给浏览器下载：$name"
+    is TextSave.Download -> CommonStrings.current.handedToBrowserDownload(name)
     is TextSave.Failed -> reason ?: saveTextMessage(fileName, false)
 }
 

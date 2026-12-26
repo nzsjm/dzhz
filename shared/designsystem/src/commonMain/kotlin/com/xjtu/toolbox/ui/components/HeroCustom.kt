@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import com.xjtu.toolbox.ui.input.onWheelZoom
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -248,7 +249,7 @@ fun ImageCropContent(
     maxOutput: Int = 1440,
     /** 盖在图上的示意，只给裁的人看，不进成图。 */
     guide: (DrawScope.() -> Unit)? = null,
-    hint: String = "拖动调整位置，双指或滑块缩放",
+    hint: String = CommonStrings.current.heroImageHintDrag,
     onCancel: () -> Unit,
     onCrop: (ImageBitmap) -> Unit,
 ) {
@@ -331,9 +332,9 @@ fun ImageCropContent(
         )
         Spacer(Modifier.height(8.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(text = "取消", onClick = onCancel, modifier = Modifier.weight(1f))
+            TextButton(text = CommonStrings.current.cancel, onClick = onCancel, modifier = Modifier.weight(1f))
             TextButton(
-                text = if (busy) "处理中…" else "确定",
+                text = if (busy) CommonStrings.current.processing else CommonStrings.current.ok,
                 enabled = !busy && viewport.width > 0f && viewport.height > 0f,
                 onClick = { onCrop(cropImageSelection(image, viewport, zoom, offset, maxOutput)) },
                 modifier = Modifier.weight(1f),

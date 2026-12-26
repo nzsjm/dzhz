@@ -7,6 +7,7 @@
 //   3. 开关、整页一起揭开、离开页面自动遮回去是我们自己加的。
 package com.xjtu.toolbox.ui.effect
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.focusable
@@ -163,8 +164,8 @@ fun PrivateContent(
             .then(
                 if (!hidden) Modifier else Modifier
                     .clearAndSetSemantics {
-                        contentDescription = "$label，已隐藏"
-                        onClick(label = "显示") { reveal.shown = true; true }
+                        contentDescription = CommonStrings.current.hiddenLabel(label)
+                        onClick(label = CommonStrings.current.show) { reveal.shown = true; true }
                     }
                     .pointerInput(Unit) {
                         awaitPointerEventScope {

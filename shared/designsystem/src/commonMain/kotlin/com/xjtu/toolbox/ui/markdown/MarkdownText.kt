@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.markdown
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -491,9 +492,9 @@ internal fun inlineMarkdown(
                     tag = g[2],
                     styles = TextLinkStyles(SpanStyle(color = linkColor)),
                     linkInteractionListener = { onLink(g[2]) }
-                )) { append("🖼 ${g[1].ifBlank { "图片" }}") }
+                )) { append("🖼 ${g[1].ifBlank { CommonStrings.current.imageLabel }}") }
             } else {
-                withStyle(SpanStyle(color = linkColor)) { append("🖼 ${g[1].ifBlank { "图片" }}") }
+                withStyle(SpanStyle(color = linkColor)) { append("🖼 ${g[1].ifBlank { CommonStrings.current.imageLabel }}") }
             }
             g.size > 11 && (g[11].isNotEmpty() || g[12].isNotEmpty()) -> {
                 val tex = g[11].ifEmpty { g[12] }.trim()
@@ -512,7 +513,7 @@ internal fun inlineMarkdown(
                 if (!isSafeLinkScheme(url)) {
                     // 文本照常显示，URL 标为「被阻止」并用 error 色渲染——不形成可点击 LinkAnnotation。
                     withStyle(SpanStyle(color = errorColor)) {
-                        append("[${g[9]}（链接被阻止：非 http(s) scheme）]")
+                        append(CommonStrings.current.linkBlockedNonHttp(g[9]))
                     }
                 } else {
                     withLink(LinkAnnotation.Clickable(
@@ -674,20 +675,20 @@ private fun MdImage(alt: String, url: String, images: MarkdownImageLoader, linkC
     val bmp = bitmap
     when {
         images === MarkdownImageLoader.None -> Text(
-            "🖼 ${alt.ifBlank { "图片" }}",
+            "🖼 ${alt.ifBlank { CommonStrings.current.imageLabel }}",
             color = linkColor,
             style = MiuixTheme.textStyles.body2,
             modifier = Modifier.clickable(onClick = onClick),
         )
         !allowed -> Text(
-            "🖼 ${alt.ifBlank { "图片" }} · ${url.substringAfter("://", "").substringBefore('/').substringBefore('?').substringAfterLast('@').ifBlank { "外部网站" }}（点一下加载）",
+            CommonStrings.current.imageTapToLoad(alt.ifBlank { CommonStrings.current.imageLabel }, url.substringAfter("://", "").substringBefore('/').substringBefore('?').substringAfterLast('@').ifBlank { CommonStrings.current.externalSite }),
             color = linkColor,
             style = MiuixTheme.textStyles.body2,
             modifier = Modifier.clickable { allowed = true },
         )
         bmp != null -> androidx.compose.foundation.Image(
             bitmap = bmp,
-            contentDescription = alt.ifBlank { "图片" },
+            contentDescription = alt.ifBlank { CommonStrings.current.imageLabel },
             contentScale = androidx.compose.ui.layout.ContentScale.FillWidth,
             modifier = Modifier
                 .fillMaxWidth()
@@ -696,7 +697,7 @@ private fun MdImage(alt: String, url: String, images: MarkdownImageLoader, linkC
                 .clickable(onClick = onClick),
         )
         failed -> Text(
-            "🖼 ${alt.ifBlank { "图片" }}（加载失败，点开看原图）",
+            CommonStrings.current.imageLoadFailedOpen(alt.ifBlank { CommonStrings.current.imageLabel }),
             color = linkColor,
             style = MiuixTheme.textStyles.body2,
             modifier = Modifier.clickable(onClick = onClick),

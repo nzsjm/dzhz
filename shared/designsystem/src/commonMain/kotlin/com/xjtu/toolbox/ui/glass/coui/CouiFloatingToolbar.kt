@@ -6,6 +6,7 @@
 //   3. 「更多」菜单接公共层现有的 COUI 菜单；底部让出多少由宿主决定，这里只管左右。
 package com.xjtu.toolbox.ui.glass.coui
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -130,10 +131,10 @@ fun <T : Any> CouiFloatingToolbar(
     backdrop: CouiBackdrop?,
     modifier: Modifier = Modifier,
     status: String? = null,
-    moreLabel: String = "更多",
+    moreLabel: String = CommonStrings.current.more,
     dark: Boolean = CouiTheme.isDark,
 ) {
-    require(items.distinctBy { it.value }.size == items.size) { "操作条的 value 必须唯一" }
+    require(items.distinctBy { it.value }.size == items.size) { "操作条的 value 必须唯一" } // l10n-ignore
     val density = LocalDensity.current
     val window = with(density) { LocalWindowInfo.current.containerSize.let { it.width.toDp() to it.height.toDp() } }
     val contentColor = CouiTheme.colorSchemeFor(dark).onSurface

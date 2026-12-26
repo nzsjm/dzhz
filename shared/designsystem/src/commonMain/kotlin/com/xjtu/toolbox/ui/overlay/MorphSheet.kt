@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.overlay
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.SpringSpec
 import androidx.compose.animation.core.animate
@@ -398,7 +399,7 @@ private fun MorphSheetLayer(
         }
     }
     val connection = remember(motion) { motion.nestedScrollConnection() }
-    val pane = title ?: "弹层"
+    val pane = title ?: CommonStrings.current.sheetDefaultPane
     val blockBackground: @Composable BoxScope.() -> Unit = headerBackground
         ?: { Box(Modifier.matchParentSize().background(backgroundColor)) }
     Layout(

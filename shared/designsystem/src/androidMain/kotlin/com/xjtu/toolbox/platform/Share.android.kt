@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.platform
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import android.content.Intent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -13,7 +14,7 @@ actual fun rememberShareLink(): (title: String, url: String) -> Unit {
             val send = Intent(Intent.ACTION_SEND).setType("text/plain")
                 .putExtra(Intent.EXTRA_SUBJECT, title)
                 .putExtra(Intent.EXTRA_TEXT, shareLinkText(title, url))
-            context.startActivity(Intent.createChooser(send, "分享到"))
+            context.startActivity(Intent.createChooser(send, CommonStrings.current.shareTo))
         }
     }
 }

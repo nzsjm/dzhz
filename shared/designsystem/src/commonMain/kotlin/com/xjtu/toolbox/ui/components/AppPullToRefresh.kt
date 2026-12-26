@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.basic.Icon
 import com.xjtu.toolbox.ui.input.isRefreshKey
@@ -162,7 +163,7 @@ fun RefreshActionButton(onRefresh: () -> Unit) {
     com.xjtu.toolbox.ui.glass.CouiToolbarActionButton(onClick = onRefresh) {
         Icon(
             Icons.Default.Refresh,
-            contentDescription = "刷新",
+            contentDescription = CommonStrings.current.refresh,
             tint = MiuixTheme.colorScheme.onSurface,
             modifier = Modifier.size(22.dp),
         )
@@ -206,7 +207,7 @@ private fun rememberMiuixBridge(
 const val REFRESH_HOLD_MS = 600L
 
 // miuix 默认是英文；顺序固定：下拉中、可松手、刷新中、刷新完成
-private val RefreshTexts = listOf("下拉刷新", "松手刷新", "正在刷新…", "都是最新的了")
+private val RefreshTexts: List<String> get() = listOf(CommonStrings.current.pullToRefresh, CommonStrings.current.releaseToRefresh, CommonStrings.current.refreshing, CommonStrings.current.allUpToDate)
 
 // 刷新圈收起时数据还没拉完：最后一句不能说「都是最新的了」
-private val BackgroundRefreshTexts = RefreshTexts.dropLast(1) + "在后台刷新"
+private val BackgroundRefreshTexts: List<String> get() = RefreshTexts.dropLast(1) + CommonStrings.current.refreshingInBackground

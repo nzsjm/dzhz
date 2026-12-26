@@ -1,3 +1,4 @@
+// l10n-ignore-file
 package com.xjtu.toolbox.ui.components
 
 import androidx.compose.runtime.Composable

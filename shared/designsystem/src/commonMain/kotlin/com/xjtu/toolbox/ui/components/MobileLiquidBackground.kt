@@ -34,7 +34,7 @@ internal fun MobileLiquidBackground(
 ) {
     val shader = remember {
         runCatching { RuntimeShader(LIQUID_AGSL) }
-            .onFailure { Log.w("LiquidBackground", "液体着色器编译失败，退回渐变", it) }
+            .onFailure { Log.w("LiquidBackground", "液体着色器编译失败，退回渐变", it) } // l10n-ignore
             .getOrNull()
     }
         ?: return FallbackLiquidBackground(modifier = modifier, colors = colors)
@@ -67,7 +67,7 @@ private const val LIQUID_FRAME_MS = 33L
  * 站点 shader 的 AGSL 版：fbm 噪声做 domain warping，三色平滑混合，最后压一道暗折痕。
  * 唯一改动是去掉 mask（站点用它把液体裁成 tab 面板的形状），坐标改从 Compose 的左上角起算。
  */
-private const val LIQUID_AGSL = """
+private const val LIQUID_AGSL = """ // l10n-ignore
 uniform float2 size;
 uniform float time;
 uniform float seed;

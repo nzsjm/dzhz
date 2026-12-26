@@ -1,3 +1,4 @@
+// l10n-ignore-file
 // 移植自 COUI-Kit `picker/WheelPicker.kt`（17.0.2，MPL 2.0，见 THIRD_PARTY_NOTICES.md）。
 //
 // 和原厂不同的地方：

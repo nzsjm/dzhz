@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.fadeIn
@@ -123,9 +124,9 @@ class InsightState internal constructor(
         fun show() {
             val sec = (Clock.System.now().toEpochMilliseconds() - started) / 1000
             progress = buildString {
-                if (step > 0) append("第 $step 步 · ")
-                append("小岱").append(doing)
-                if (sec >= 2) append(" · ${sec} 秒")
+                if (step > 0) append(CommonStrings.current.pidaiStepPrefix(step))
+                append(CommonStrings.current.pidaiWorking(doing))
+                if (sec >= 2) append(CommonStrings.current.pidaiElapsedSec(sec))
             }
         }
         show()
@@ -135,9 +136,9 @@ class InsightState internal constructor(
             try {
                 outcome = AgentInsightHub.insights.run(spec, data, force) { label ->
                     // 工具调用算一步；「思考中 / 整理结果」只换说法不加步数
-                    if ("在$label" != doing) {
-                        if (!label.startsWith("思考") && !label.startsWith("整理")) step++
-                        doing = "在$label"
+                    if (CommonStrings.current.pidaiDoingPrefix(label) != doing) {
+                        if (!label.startsWith("思考") && !label.startsWith("整理")) step++ // l10n-ignore
+                        doing = CommonStrings.current.pidaiDoingPrefix(label)
                         show()
                     }
                 }
@@ -237,7 +238,7 @@ fun PidaiInsightPanel(
                 }
             }
             if ((ok != null || state.outcome is InsightOutcome.Failed) && !state.loading) {
-                PidaiIconAction(Icons.Filled.Refresh, "重新生成", onClick = { state.refresh() })
+                PidaiIconAction(Icons.Filled.Refresh, CommonStrings.current.pidaiRegenerate, onClick = { state.refresh() })
             }
             trailing?.invoke()
         }
@@ -250,8 +251,8 @@ fun PidaiInsightPanel(
             ) { content(o.json) }
             InsightOutcome.Unavailable -> PidaiSetupHint()
             is InsightOutcome.Failed -> if (!state.loading) {
-                PidaiHint("这次没看成：${o.message}")
-                PidaiChip("再试一次", icon = Icons.Filled.Refresh, onClick = { state.refresh() })
+                PidaiHint(CommonStrings.current.pidaiInsightFailed(o.message))
+                PidaiChip(CommonStrings.current.pidaiTryAgain, icon = Icons.Filled.Refresh, onClick = { state.refresh() })
             }
             null -> if (!state.loading) {
                 if (hint.isNotBlank()) PidaiHint(hint)
@@ -276,12 +277,12 @@ private fun Modifier.swallowTouches(): Modifier = pointerInput(Unit) {
 /** 带进对话的快照：这张卡看了什么、查到了什么、给了什么，小岱接着聊时直接用，不用再查。 */
 private fun insightSnapshot(title: String, input: String?, ok: InsightOutcome.Ok): String = buildString {
     val minutes = ((Clock.System.now().toEpochMilliseconds() - ok.at) / 60_000).coerceAtLeast(0)
-    append("用户从「$title」卡片点进来。下面是这张卡的数据、你当时查到的工具结果和给出的结果，")
-    append(if (minutes < 1) "刚生成。" else "约 $minutes 分钟前生成。")
-    append("这些足够回答时直接用，不要重复调用同样的工具；用户要最新情况或这里没有的信息时再查。\n")
-    if (!input.isNullOrBlank()) append("【卡片数据】\n").append(input.trim()).append('\n')
-    if (ok.toolLog.isNotBlank()) append("【当时的工具结果】\n").append(ok.toolLog.trim()).append('\n')
-    append("【你给出的结果】\n").append(ok.json.toString())
+    append("用户从「$title」卡片点进来。下面是这张卡的数据、你当时查到的工具结果和给出的结果，") // l10n-ignore
+    append(if (minutes < 1) "刚生成。" else "约 $minutes 分钟前生成。") // l10n-ignore
+    append("这些足够回答时直接用，不要重复调用同样的工具；用户要最新情况或这里没有的信息时再查。\n") // l10n-ignore
+    if (!input.isNullOrBlank()) append("【卡片数据】\n").append(input.trim()).append('\n') // l10n-ignore
+    if (ok.toolLog.isNotBlank()) append("【当时的工具结果】\n").append(ok.toolLog.trim()).append('\n') // l10n-ignore
+    append("【你给出的结果】\n").append(ok.json.toString()) // l10n-ignore
 }
 
 /** 小岱徽标：淡主色底 + 主色星光（实心蓝圆留给发送键，免得徽标看着像按钮）；思考时外圈一道光弧绕着转。外圈位置常留，转起来不挤动标题。 */
@@ -398,7 +399,7 @@ fun PidaiContextLine(lead: String, emphasis: String = "", tail: String = "", fil
             )
             if (filters != null) {
                 Text(
-                    if (editing) "完成" else "调整",
+                    if (editing) CommonStrings.current.done else CommonStrings.current.adjust,
                     style = MiuixTheme.textStyles.footnote1,
                     fontWeight = FontWeight.Medium,
                     color = MiuixTheme.colorScheme.primary,
@@ -539,7 +540,7 @@ fun PidaiComposer(
     suggestions: List<String> = emptyList(),
     showSuggestions: Boolean = false,
     submitIcon: ImageVector = Icons.Filled.AutoAwesome,
-    submitLabel: String = "发送",
+    submitLabel: String = CommonStrings.current.send,
     /** 为假时发送键变淡、点不动（空着不该发的输入框用）。 */
     submitEnabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
@@ -618,12 +619,12 @@ private fun PidaiHint(text: String) {
 private fun PidaiSetupHint() {
     val open = com.xjtu.toolbox.nav.LocalOpenAgentSettings.current
     if (open == null) {
-        PidaiHint("在小岱页配好 API Key 后，这里由小岱帮你挑重点。")
+        PidaiHint(CommonStrings.current.pidaiNeedApiKeyFull)
         return
     }
     Text(
         buildAnnotatedString {
-            append("在小岱页配好 API Key 后，")
+            append(CommonStrings.current.pidaiNeedApiKeyPrefix)
             withLink(
                 LinkAnnotation.Clickable(
                     tag = "pidai_settings",
@@ -632,7 +633,7 @@ private fun PidaiSetupHint() {
                     ),
                     linkInteractionListener = { open() },
                 ),
-            ) { append("这里由小岱帮你挑重点") }
+            ) { append(CommonStrings.current.pidaiNeedApiKeyLink) }
             append("。")
         },
         style = MiuixTheme.textStyles.footnote1,
@@ -653,9 +654,9 @@ private fun InsightShimmer() {
 private fun insightAge(at: Long, now: Long): String {
     val min = (now - at) / 60_000
     return when {
-        min < 1 -> "刚刚"
-        min < 60 -> "$min 分钟前"
-        min < 24 * 60 -> "${min / 60} 小时前"
-        else -> "${min / (24 * 60)} 天前"
+        min < 1 -> CommonStrings.current.timeJustNow
+        min < 60 -> CommonStrings.current.timeMinutesAgo(min)
+        min < 24 * 60 -> CommonStrings.current.timeHoursAgo(min / 60)
+        else -> CommonStrings.current.timeDaysAgo(min / (24 * 60))
     }
 }

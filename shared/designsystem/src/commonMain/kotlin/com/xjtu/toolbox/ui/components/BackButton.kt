@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -21,7 +22,7 @@ import top.yukonga.miuix.kmp.basic.Icon
 fun BackButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     if (LocalTabRoot.current) return
     CouiToolbarActionButton(onClick = onClick, modifier = modifier) {
-        Icon(BackArrow, contentDescription = "返回")
+        Icon(BackArrow, contentDescription = CommonStrings.current.back)
     }
 }
 

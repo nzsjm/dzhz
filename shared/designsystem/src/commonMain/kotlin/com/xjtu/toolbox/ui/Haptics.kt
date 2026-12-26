@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -87,7 +88,7 @@ fun HapticsSettingItem() {
             enabled = it
             HapticsPrefs.setEnabled(it)
         },
-        title = "触感反馈",
+        title = CommonStrings.current.hapticFeedback,
         startAction = { HapticsSettingIcon() },
     )
 }

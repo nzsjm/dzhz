@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,7 +33,7 @@ fun NoticePickItem(
     }
     Column(
         modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(AppInsetColor)
-            .clickable(enabled = enabled, onClickLabel = "查看通知原文", onClick = onOpen)
+            .clickable(enabled = enabled, onClickLabel = CommonStrings.current.noticeViewOriginal, onClick = onOpen)
             .padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {

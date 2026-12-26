@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.markdown
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
@@ -227,7 +228,7 @@ private fun parseDetails(region: String, quoted: Boolean): PostPart.Details {
     val title = summary?.groupValues?.get(1)?.lines()?.joinToString(" ") { it.trim() }?.trim().orEmpty()
     val body = if (summary != null) rest.substring(summary.range.last + 1) else rest
     return PostPart.Details(
-        summary = title.ifBlank { "详情" },
+        summary = title.ifBlank { CommonStrings.current.details },
         body = body.trimIndent().trim('\n'),
         open = head != null && DETAILS_OPEN_ATTR.containsMatchIn(head.value.substring("<details".length)),
         quoted = quoted,
@@ -383,7 +384,7 @@ private fun DetailsBlock(details: PostPart.Details, color: Color, textStyle: Tex
         ) {
             Icon(
                 Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                contentDescription = if (expanded) "收起" else "展开",
+                contentDescription = if (expanded) CommonStrings.current.collapse else CommonStrings.current.expand,
                 tint = colors.onSurfaceVariantSummary,
                 modifier = Modifier.size(20.dp).graphicsLayer { rotationZ = angle },
             )
@@ -583,11 +584,11 @@ private fun PostImageOverlay(status: ImageStatus, supported: Boolean, placeholde
         ImageStatus.FAILED -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(Icons.Outlined.BrokenImage, contentDescription = null, tint = summary)
             Text(
-                if (supported) "图片加载失败，点按重试" else "暂不支持在应用内加载此来源的图片",
+                if (supported) CommonStrings.current.imageLoadFailedRetry else CommonStrings.current.imageSourceUnsupported,
                 style = MiuixTheme.textStyles.footnote1, color = summary,
             )
             Text(
-                "在浏览器中打开",
+                CommonStrings.current.openInBrowser,
                 style = MiuixTheme.textStyles.footnote1,
                 color = MiuixTheme.colorScheme.primary,
                 modifier = Modifier
@@ -612,7 +613,7 @@ private fun ImageViewer(url: String, alt: String, onDismiss: () -> Unit) {
                 githubPictures.Render(url, alt.ifBlank { null }, zoom, width = null)
             }
             IconButton(onClick = onDismiss, modifier = Modifier.statusBarsPadding().padding(8.dp)) {
-                Icon(Icons.Default.Close, contentDescription = "关闭", tint = Color.White)
+                Icon(Icons.Default.Close, contentDescription = CommonStrings.current.close, tint = Color.White)
             }
         }
     }

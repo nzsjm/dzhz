@@ -2,6 +2,10 @@ package com.xjtu.toolbox.ui.components
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import com.xjtu.toolbox.l10n.AppLocale
+import com.xjtu.toolbox.l10n.ResolvedLanguage
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,6 +13,12 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HeroAppearanceTest {
+    @BeforeTest
+    fun setUpLocale() { AppLocale.overrideForTest(ResolvedLanguage.ZH_CN) }
+
+    @AfterTest
+    fun tearDownLocale() { AppLocale.overrideForTest(null) }
+
     private val automatic = LiquidMood(LiquidPalettes.Midnight, seed = 4f, speed = 1.2f, crease = 0.8f)
 
     /** 测试里当「主题色」用：与 LiquidPalettes 的任何一个都不撞，跟错了看得见。 */

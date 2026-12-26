@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -89,7 +90,7 @@ internal fun MonthCalendarDialog(
     val month = picked.yearMonth
     WindowDialog(
         show = true,
-        title = title.ifBlank { "选择日期" },
+        title = title.ifBlank { CommonStrings.current.calendarSelectDate },
         onDismissRequest = onDismiss,
     ) {
         Column {
@@ -107,10 +108,10 @@ internal fun MonthCalendarDialog(
             )
             Spacer(Modifier.height(16.dp))
             Row {
-                TextButton(text = "取消", onClick = onDismiss, modifier = Modifier.weight(1f))
+                TextButton(text = CommonStrings.current.cancel, onClick = onDismiss, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(12.dp))
                 TextButton(
-                    text = "确定",
+                    text = CommonStrings.current.ok,
                     onClick = { onConfirm(picked) },
                     modifier = Modifier.weight(1f),
                     colors = ButtonDefaults.textButtonColorsPrimary(),
@@ -123,15 +124,15 @@ internal fun MonthCalendarDialog(
 @Composable
 private fun MonthHeader(month: YearMonth, minDate: LocalDate, maxDate: LocalDate, onMove: (months: Int) -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        MonthArrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "上个月", month > minDate.yearMonth) { onMove(-1) }
+        MonthArrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, CommonStrings.current.calendarPrevMonth, month > minDate.yearMonth) { onMove(-1) }
         Text(
-            "${month.year} 年 ${month.month.number} 月",
+            CommonStrings.current.calendarYearMonth(month.year, month.month.number),
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center,
             style = MiuixTheme.textStyles.body1,
             fontWeight = FontWeight.Medium,
         )
-        MonthArrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, "下个月", month < maxDate.yearMonth) { onMove(1) }
+        MonthArrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, CommonStrings.current.calendarNextMonth, month < maxDate.yearMonth) { onMove(1) }
     }
 }
 
@@ -196,7 +197,7 @@ private fun DayCell(day: LocalDate, selected: Boolean, today: Boolean, gridFocus
             .then(if (selected && gridFocused) Modifier.border(2.dp, cs.primary.copy(alpha = 0.35f), CircleShape) else Modifier)
             .clip(CircleShape)
             .selectable(selected = selected, enabled = enabled, role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = "${day.month.number} 月 ${day.day} 日 ${weekdayZh(day.dayOfWeek.isoDayNumber)}" + if (today) "，今天" else "" },
+            .semantics { contentDescription = CommonStrings.current.calendarDayDesc(day.month.number, day.day, weekdayZh(day.dayOfWeek.isoDayNumber)) + if (today) CommonStrings.current.calendarTodaySuffix else "" },
         contentAlignment = Alignment.Center,
     ) {
         Box(
@@ -257,6 +258,6 @@ internal fun monthWeeks(month: YearMonth): List<List<LocalDate?>> {
     }
 }
 
-private val WEEK = listOf("一", "二", "三", "四", "五", "六", "日")
+private val WEEK: List<String> get() = listOf(CommonStrings.current.weekdayMonShort, CommonStrings.current.weekdayTueShort, CommonStrings.current.weekdayWedShort, CommonStrings.current.weekdayThuShort, CommonStrings.current.weekdayFriShort, CommonStrings.current.weekdaySatShort, CommonStrings.current.weekdaySunShort)
 private val CELL = 40.dp
 private const val DISABLED_ALPHA = 0.28f

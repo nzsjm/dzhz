@@ -67,7 +67,7 @@ fun HeroPixelBackground(modifier: Modifier = Modifier, animated: Boolean = true)
 private const val PIXEL_FRAME_MS = 33L
 
 /** 站点 dither shader 的 AGSL 版；坐标从 Compose 左上角起算，其余逐行照搬。 */
-private const val PIXEL_AGSL = """
+private const val PIXEL_AGSL = """ // l10n-ignore
 uniform float2 size;
 uniform float time;
 uniform float seed;
@@ -106,7 +106,7 @@ half4 main(float2 fragCoord) {
 @Composable
 internal fun rememberPixelShader(): RuntimeShader? = remember {
     runCatching { RuntimeShader(PIXEL_AGSL) }
-        .onFailure { Log.w("HeroPixel", "像素头图着色器编译失败，退回静止画面", it) }
+        .onFailure { Log.w("HeroPixel", "像素头图着色器编译失败，退回静止画面", it) } // l10n-ignore
         .getOrNull()
 }
 

@@ -1,3 +1,4 @@
+// l10n-ignore-file
 package com.xjtu.toolbox.ui.glass.coui
 
 // PJZ110 libhwui OplusMaterialEffectMetaBallShader: setCornerParams 对应 cornerType=4。

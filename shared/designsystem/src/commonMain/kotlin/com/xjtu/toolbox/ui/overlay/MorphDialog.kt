@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.overlay
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.SpringSpec
@@ -286,7 +287,7 @@ fun MorphDialog(
     val squircle = isSquircleEnabled()
     val endSmooth = if (squircle) 1f else 0f
     val dimColor = MiuixTheme.colorScheme.windowDimming
-    val pane = title ?: summary ?: "对话框"
+    val pane = title ?: summary ?: CommonStrings.current.dialogDefaultPane
     val currentOnDismissRequest by rememberUpdatedState(onDismissRequest)
     val dismiss: () -> Unit = { currentOnDismissRequest?.invoke() }
     // 元素那一端的共享字（组合层模式登记在这里；录层模式在元素自己那里，见 faceText）、对话框标题那一端

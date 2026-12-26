@@ -1,3 +1,4 @@
+// l10n-ignore-file
 package com.xjtu.toolbox.ui.glass.coui
 
 // OplusCausticShadowEffectImpl::emitCode 的 SDR 分支; 输入是该次投影前的 destination。

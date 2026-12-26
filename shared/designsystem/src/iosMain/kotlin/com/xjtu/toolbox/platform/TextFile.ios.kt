@@ -2,6 +2,7 @@
 
 package com.xjtu.toolbox.platform
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -30,8 +31,8 @@ internal actual suspend fun saveSkikoText(name: String, text: String): TextSave?
     val safeName = name.replace('/', '_').ifBlank { "export.txt" }
     val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + safeName)
     val ok = NSString.create(string = text).writeToURL(url, atomically = true, encoding = NSUTF8StringEncoding, error = null)
-    if (!ok) return TextSave.Failed("保存失败：写不进临时目录")
-    if (topViewController() == null) return TextSave.Failed("无法打开系统分享面板")
+    if (!ok) return TextSave.Failed(CommonStrings.current.saveFailedCannotWriteTemp)
+    if (topViewController() == null) return TextSave.Failed(CommonStrings.current.cannotOpenSharePanel)
     presentOnTop(UIActivityViewController(activityItems = listOf(url), applicationActivities = null))
     return null
 }

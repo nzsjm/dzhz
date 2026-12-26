@@ -1,3 +1,4 @@
+// l10n-ignore-file
 package com.xjtu.toolbox.ui.skin
 
 import com.xjtu.toolbox.home.GreetingPeriod

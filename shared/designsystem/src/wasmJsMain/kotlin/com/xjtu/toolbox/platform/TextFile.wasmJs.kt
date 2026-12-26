@@ -21,7 +21,7 @@ internal actual suspend fun pickSkikoText(): String? = suspendCancellableCorouti
 
 /** 一段文本 → 浏览器下载（UTF-8）。 */
 @JsFun(
-    """
+    """ // l10n-ignore
 (fileName, text) => {
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
   const url = URL.createObjectURL(blob);
@@ -34,13 +34,13 @@ internal actual suspend fun pickSkikoText(): String? = suspendCancellableCorouti
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
-"""
+""" // l10n-ignore
 )
 external fun downloadText(fileName: String, text: String)
 
 /** 选一个文本文件并把内容交回来；取消走 [onCancel]，读失败走 [onError]。 */
 @JsFun(
-    """
+    """ // l10n-ignore
 (onText, onCancel, onError) => {
   const input = document.createElement('input');
   input.type = 'file';
@@ -68,7 +68,7 @@ external fun downloadText(fileName: String, text: String)
   });
   input.click();
 }
-"""
+""" // l10n-ignore
 )
 external fun pickTextFile(
     onText: (String) -> Unit,

@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.expandVertically
@@ -52,7 +53,7 @@ class ChoiceState(private val options: List<String>, val multiple: Boolean, prev
     var picked by mutableStateOf(previous.filter { it in options }.toSet()); private set
     var otherOn by mutableStateOf(previous.any { it !in options }); private set
     // 旧版首页弹窗存的自填答案带「其他：」前缀
-    var otherText by mutableStateOf(previous.firstOrNull { it !in options }.orEmpty().removePrefix("其他：")); private set
+    var otherText by mutableStateOf(previous.firstOrNull { it !in options }.orEmpty().removePrefix("其他：") // l10n-ignore); private set
 
     fun toggle(option: String) {
         val on = option in picked
@@ -101,7 +102,7 @@ fun ChoiceList(state: ChoiceState, options: List<String>, allowOther: Boolean, m
                 TextField(
                     value = state.otherText,
                     onValueChange = state::editOther,
-                    label = "写下你的选项",
+                    label = CommonStrings.current.writeYourOption,
                     singleLine = false,
                     maxLines = 4,
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -112,7 +113,7 @@ fun ChoiceList(state: ChoiceState, options: List<String>, allowOther: Boolean, m
 }
 
 /** 投票「其他（自己填）」的统计占位字，与公告投票客户端/服务端口径保持一致。 */
-const val OTHER_CHOICE = "其他"
+val OTHER_CHOICE: String get() = CommonStrings.current.other
 
 /**
  * 投票、问卷的一个选项：整块圆角卡片可点，文字占满左侧、长了自然折行，选中标记在右边，

@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -579,7 +580,7 @@ fun AppDropdownOption(text: String, selected: Boolean, onClick: () -> Unit) {
             )
         },
         trailingIcon = if (selected) {
-            { Icon(Icons.Default.Check, contentDescription = "已选", tint = color, modifier = Modifier.size(18.dp)) }
+            { Icon(Icons.Default.Check, contentDescription = CommonStrings.current.selected, tint = color, modifier = Modifier.size(18.dp)) }
         } else {
             null
         },

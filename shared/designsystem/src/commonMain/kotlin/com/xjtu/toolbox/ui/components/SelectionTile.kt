@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import com.xjtu.toolbox.ui.input.appSinkFeedback
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -68,7 +69,7 @@ fun AppCheckRow(text: String, selected: Boolean, onClick: () -> Unit) {
             modifier = Modifier.weight(1f),
         )
         AnimatedVisibility(selected, enter = fadeIn(tween(160)), exit = fadeOut(tween(160))) {
-            Icon(Icons.Filled.Check, contentDescription = "已选", tint = primary, modifier = Modifier.padding(start = 8.dp).size(18.dp))
+            Icon(Icons.Filled.Check, contentDescription = CommonStrings.current.selected, tint = primary, modifier = Modifier.padding(start = 8.dp).size(18.dp))
         }
     }
 }
@@ -121,7 +122,7 @@ fun SelectionTile(
         AnimatedVisibility(selected, enter = scaleIn() + fadeIn(), exit = scaleOut() + fadeOut()) {
             Row {
                 Spacer(Modifier.width(6.dp))
-                Icon(Icons.Filled.Check, contentDescription = "已选", tint = primary, modifier = Modifier.size(16.dp))
+                Icon(Icons.Filled.Check, contentDescription = CommonStrings.current.selected, tint = primary, modifier = Modifier.size(16.dp))
             }
         }
     }

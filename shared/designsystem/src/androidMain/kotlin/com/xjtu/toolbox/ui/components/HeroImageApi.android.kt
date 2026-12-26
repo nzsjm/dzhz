@@ -37,6 +37,6 @@ actual fun rememberHeroImagePicker(onPicked: (ByteArray) -> Unit): () -> Unit {
 
 actual fun encodeHeroImage(bitmap: ImageBitmap): ByteArray? = runCatching {
     val out = ByteArrayOutputStream()
-    check(bitmap.asAndroidBitmap().compress(Bitmap.CompressFormat.WEBP_LOSSY, 86, out)) { "WebP 编码失败" }
+    check(bitmap.asAndroidBitmap().compress(Bitmap.CompressFormat.WEBP_LOSSY, 86, out)) { "WebP 编码失败" } // l10n-ignore
     out.toByteArray()
 }.getOrNull()

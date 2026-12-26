@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SmartToy
 import androidx.compose.runtime.Composable
@@ -13,6 +14,6 @@ import top.yukonga.miuix.kmp.basic.Icon
 @Composable
 fun AskAgentAction(summary: String, onConfirm: () -> Unit) {
     CouiToolbarActionButton(onClick = onConfirm) {
-        Icon(Icons.Default.SmartToy, contentDescription = "问小岱：$summary")
+        Icon(Icons.Default.SmartToy, contentDescription = CommonStrings.current.askXiaodai(summary))
     }
 }

@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,20 +46,20 @@ fun ReportPrivacyNotice(onDecline: () -> Unit) {
 
     WindowDialog(
         show = show.value,
-        title = "使用说明",
-        summary = "手账用你本机已有的记录生成，不上传。",
+        title = CommonStrings.current.privacyNoticeTitle,
+        summary = CommonStrings.current.privacyNoticeReportSummary,
         onDismissRequest = { decline() },
     ) {
         Column(Modifier.fillMaxWidth()) {
             TextButton(
-                text = "同意并继续",
+                text = CommonStrings.current.agreeAndContinue,
                 onClick = { accept() },
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.textButtonColorsPrimary(),
             )
             Spacer(Modifier.height(8.dp))
             TextButton(
-                text = "不同意并返回",
+                text = CommonStrings.current.disagreeAndBack,
                 onClick = { decline() },
                 modifier = Modifier.fillMaxWidth(),
             )

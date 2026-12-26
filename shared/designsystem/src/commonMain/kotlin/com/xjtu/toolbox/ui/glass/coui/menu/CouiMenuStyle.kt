@@ -1,3 +1,4 @@
+// l10n-ignore-file
 package com.xjtu.toolbox.ui.glass.coui.menu
 
 import androidx.compose.runtime.staticCompositionLocalOf

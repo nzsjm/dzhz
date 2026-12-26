@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.platform
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -23,7 +24,7 @@ actual fun rememberShareLink(): (String, String) -> Unit {
                 when (result) {
                     ShareResult.HANDED_OFF, ShareResult.CANCELLED -> Unit
                     ShareResult.COPY_LINK -> copy(url)
-                    ShareResult.FAILED -> showBriefMessage("无法打开系统分享面板")
+                    ShareResult.FAILED -> showBriefMessage(CommonStrings.current.cannotOpenSharePanel)
                 }
             }
         }

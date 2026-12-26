@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.ui.components
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.layout.width
 import com.xjtu.toolbox.error.isClosedNotice
 import com.xjtu.toolbox.ui.skin.SkinArt
@@ -136,7 +137,7 @@ fun ErrorState(
                 CircularProgressIndicator(size = 24.dp, strokeWidth = 2.dp)
             } else {
                 Button(onClick = onRetry, colors = ButtonDefaults.buttonColorsPrimary()) {
-                    Text("重试", color = MiuixTheme.colorScheme.onPrimary)
+                    Text(CommonStrings.current.retry, color = MiuixTheme.colorScheme.onPrimary)
                 }
             }
         }
@@ -168,7 +169,7 @@ fun ClosedState(
         StateSubtitle(subtitle)
         if (onRefresh != null) {
             Spacer(Modifier.height(4.dp))
-            if (refreshing) CircularProgressIndicator(size = 20.dp, strokeWidth = 2.dp) else TextLink(text = "刷新", onClick = onRefresh)
+            if (refreshing) CircularProgressIndicator(size = 20.dp, strokeWidth = 2.dp) else TextLink(text = CommonStrings.current.refresh, onClick = onRefresh)
         }
         if (action != null) {
             Spacer(Modifier.height(8.dp))
@@ -259,7 +260,7 @@ private fun StateSubtitle(text: String) {
 @Composable
 private fun quietTint(): Color = MiuixTheme.colorScheme.onSurfaceVariantSummary.let { it.copy(alpha = it.alpha * 0.6f) }
 
-private const val DEFAULT_LOADING = "正在加载…"
+private val DEFAULT_LOADING: String get() = CommonStrings.current.loading
 
 private fun statePadding(compact: Boolean): Dp = if (compact) 20.dp else 48.dp
 

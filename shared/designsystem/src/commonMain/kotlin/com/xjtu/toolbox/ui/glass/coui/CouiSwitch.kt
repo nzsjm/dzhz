@@ -7,6 +7,7 @@
 //   4. 按压和速度用 Compose 的指针事件，桌面、网页的鼠标也能拖。
 package com.xjtu.toolbox.ui.glass.coui
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.LinearEasing
@@ -208,7 +209,7 @@ fun CouiSwitch(
         modifier.then(clickInput).then(dragInput)
             .semantics {
                 if (loading) {
-                    stateDescription = "正在设置"
+                    stateDescription = CommonStrings.current.settingInProgress
                     liveRegion = LiveRegionMode.Polite
                 }
             }

@@ -30,7 +30,7 @@ internal actual fun PointerEvent.isFromPlatform(): Boolean = motionEvent != null
 
 @Composable
 internal actual fun displayRefreshRate(): Float =
-    checkNotNull(LocalView.current.display) { "无法读取分类栏所在显示器" }.refreshRate
+    checkNotNull(LocalView.current.display) { "无法读取分类栏所在显示器" }.refreshRate // l10n-ignore
 
 @Composable
 internal actual fun rememberDisplayShortSideDp(): Lazy<Float> {

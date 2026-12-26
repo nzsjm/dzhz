@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.schedule
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -108,9 +109,9 @@ fun rememberCourseColors(names: List<String>): Map<String, Color> {
 @Composable
 fun CourseColorDialog(courseName: String, current: Color, agenda: Boolean = false, onDismiss: () -> Unit) {
     CourseColorPickerDialog(
-        title = if (agenda) "日程颜色" else "课程颜色",
+        title = if (agenda) CommonStrings.current.scheduleColor else CommonStrings.current.courseColor,
         // 按名称存，同名日程一起换
-        summary = if (agenda) "课表里所有「$courseName」一起换" else "课表和思源学堂里的「$courseName」一起换",
+        summary = if (agenda) CommonStrings.current.changeAllInSchedule(courseName) else CommonStrings.current.changeAllInScheduleAndSiyuan(courseName),
         initial = current,
         onDismiss = onDismiss,
         onConfirm = { picked ->
@@ -152,20 +153,20 @@ fun CourseColorPickerDialog(
                     hex = text
                     CourseColors.parseHex(text)?.let { color = it }
                 },
-                label = "Hex 色值（#RRGGBB）",
+                label = CommonStrings.current.hexColorValue,
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(16.dp))
             Row {
                 TextButton(
-                    text = "恢复默认",
+                    text = CommonStrings.current.restoreDefault,
                     onClick = { onConfirm(null) },
                     modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.width(12.dp))
                 TextButton(
-                    text = "确定",
+                    text = CommonStrings.current.ok,
                     onClick = { onConfirm(color) },
                     enabled = CourseColors.parseHex(hex) != null,
                     modifier = Modifier.weight(1f),

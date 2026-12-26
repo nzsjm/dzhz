@@ -1,3 +1,4 @@
+// l10n-ignore-file
 package com.xjtu.toolbox.ui.glass.coui
 
 import kotlin.math.abs

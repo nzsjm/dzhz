@@ -46,7 +46,7 @@ fun MeshBackground(
     val gridRows = vertexColors.size
     val gridColumns = vertexColors.firstOrNull()?.size ?: 0
     require(gridRows >= 2 && gridColumns >= 2 && vertexColors.all { it.size == gridColumns }) {
-        "MeshBackground 需要一个至少 2x2 的矩形顶点网格，且 light/dark 两套颜色形状要一致"
+        "MeshBackground 需要一个至少 2x2 的矩形顶点网格，且 light/dark 两套颜色形状要一致" // l10n-ignore
     }
     // 着色器只做 3x3（现在唯一的用法就是 3x3）；别的形状、没有显卡加速时画静止的
     val shader = if (gridRows == 3 && gridColumns == 3 && couiEffectsSupported) rememberMeshShader() else null
@@ -97,7 +97,7 @@ private const val TWO_PI = (2 * PI).toFloat()
 private const val MESH_FRAME_MS = 33L
 
 /** 3x3 网格的 Mesh 渐变：先按中心顶点的漂移把坐标平滑地扭一下（扭曲量在四边为 0，所以边框上的顶点纹丝不动、四周不露底色），再在网格里做平滑的双线性插值。 */
-private const val MESH_AGSL = """
+private const val MESH_AGSL = """ // l10n-ignore
 uniform float2 size;
 uniform float2 drift;
 uniform half4 c00; uniform half4 c01; uniform half4 c02;
@@ -127,7 +127,7 @@ half4 main(float2 coord) {
 @Composable
 internal fun rememberMeshShader(): RuntimeShader? = remember {
     runCatching { RuntimeShader(MESH_AGSL) }
-        .onFailure { Log.w("MeshBackground", "网格渐变着色器编译失败，退回静止渐变", it) }
+        .onFailure { Log.w("MeshBackground", "网格渐变着色器编译失败，退回静止渐变", it) } // l10n-ignore
         .getOrNull()
 }
 

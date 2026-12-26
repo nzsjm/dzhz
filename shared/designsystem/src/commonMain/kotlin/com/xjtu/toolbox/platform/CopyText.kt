@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.platform
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import com.xjtu.toolbox.ui.input.onSecondaryClick
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
@@ -23,7 +24,7 @@ fun rememberCopyText(): (String) -> Unit {
     return remember(clipboard) {
         { text ->
             clipboard.setText(AnnotatedString(text))
-            showBriefMessage("已复制：$text")
+            showBriefMessage(CommonStrings.current.copiedText(text))
         }
     }
 }
@@ -34,7 +35,7 @@ fun Modifier.copyOnLongPress(text: String, copy: (String) -> Unit, onTap: (() ->
     val haptic = LocalHapticFeedback.current
     val tap = rememberUpdatedState(onTap)
     return semantics(mergeDescendants = true) {
-        onLongClick(label = "复制") { copy(text); true }
+        onLongClick(label = CommonStrings.current.copy) { copy(text); true }
         if (onTap != null) onClick { tap.value?.invoke(); true }
     }
         .pointerInput(text, copy, onTap != null) {

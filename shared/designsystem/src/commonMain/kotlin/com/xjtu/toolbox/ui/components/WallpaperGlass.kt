@@ -341,7 +341,7 @@ fun liquidGlassFill(dark: Boolean): Color = Color.White.copy(alpha = if (dark) 0
  * - 提饱和度、叠卡面那层白，最后加一道细高光（左上、右下两角最亮）。
  * 参数对照 backdrop 库示例（Kyant0/AndroidLiquidGlass）：轻糊、强折射、细高光、几乎不铺白。
  */
-private const val WallpaperGlassShaderString = """
+private const val WallpaperGlassShaderString = """ // l10n-ignore
 uniform shader frost;
 uniform float2 size;
 uniform float cornerRadius;

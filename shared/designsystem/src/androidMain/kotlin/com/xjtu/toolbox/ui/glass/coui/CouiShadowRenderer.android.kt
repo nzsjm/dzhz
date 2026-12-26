@@ -47,7 +47,7 @@ private class MeshShadowRenderer(surfaceCount: Int) : CouiShadowRenderer {
         radius: Float, clipping: Boolean) {
         if (!couiEffectsSupported) return
         if (alpha <= 0f || width <= 0f || height <= 0f || sx <= 0f || sy <= 0f || elevation <= 0f) return
-        require(!clipping || outline != CouiShadowOutline.RoundRect) { "普通圆角投影尚未提供 inverse clip" }
+        require(!clipping || outline != CouiShadowOutline.RoundRect) { "普通圆角投影尚未提供 inverse clip" } // l10n-ignore
         // 按压、形变时缩放每帧都在变：网格按档生成，剩下不到 1% 的差由 Canvas 缩放补齐，不必逐帧重建
         val qx = quantizeScale(sx)
         val qy = quantizeScale(sy)

@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.platform
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
 import androidx.compose.runtime.Composable
 
 /**
@@ -33,6 +34,6 @@ expect fun rememberSaveTextFile(): (fileName: String, text: String) -> Unit
 expect fun rememberPickTextFile(onLoaded: (String) -> Unit, onError: (String) -> Unit): () -> Unit
 
 internal fun saveTextMessage(name: String, success: Boolean): String =
-    if (success) "已保存：$name" else "保存失败，换个位置试试"
+    if (success) CommonStrings.current.savedFile(name) else CommonStrings.current.saveFailedTryOtherLocation
 
-internal const val TEXT_READ_FAILURE = "读不出这个文件"
+internal val TEXT_READ_FAILURE: String get() = CommonStrings.current.cannotReadFile
