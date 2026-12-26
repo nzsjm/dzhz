@@ -151,6 +151,8 @@ internal class DesktopHomeHost(
     private val demo: DemoScheduleHost? = null,
 ) : HomeHost {
 
+    override val appVersion: String = DesktopBuildConfig.VERSION_NAME
+
     /**
      * 关掉「常用功能」时连卡片组也不认这一档：否则保存过的分组会在「卡片组」首页里照旧显示。
      * 只影响画不画，不动已保存的布局 —— 开关打开后分组原样回来。
