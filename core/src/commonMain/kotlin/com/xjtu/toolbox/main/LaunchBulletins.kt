@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -151,7 +152,7 @@ class LaunchBulletins(
     private fun submitPoll(bulletin: Bulletin, selected: List<String>) {
         scope.launch {
             val ok = runCatching { vote(bulletin.id, selected) }.isSuccess
-            showBriefMessage(if (ok) "已投票，感谢参与" else "投票没发出去，可到反馈页改投")
+            showBriefMessage(if (ok) CoreStrings.current.launchBulletinsVotedThanks else CoreStrings.current.launchBulletinsVoteFailedFeedback)
         }
         store.recordVote(bulletin.id, selected)
         refreshHero()

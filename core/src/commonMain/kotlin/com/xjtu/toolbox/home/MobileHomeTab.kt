@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.home
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.EventNote
 import androidx.compose.material.icons.filled.CreditCard
@@ -58,13 +59,13 @@ fun homeConnectionStatus(
     login: SiteLoginHost,
 ): HomeStatusLine {
     val (label, tone) = when {
-        !hasNetwork -> "无网络连接" to HomeTone.ALERT
-        networkMode == SettingsStore.NETWORK_VPN -> "强制 WebVPN" to HomeTone.ACCENT
-        networkMode == SettingsStore.NETWORK_DIRECT -> "强制直连" to HomeTone.NORMAL
-        onCampus == true -> "校园网" to HomeTone.NORMAL
-        onCampus == false && allSitesViaWebVpn -> "全经 WebVPN" to HomeTone.ACCENT
-        onCampus == false -> "非校园网" to HomeTone.ACCENT
-        else -> "检测中" to HomeTone.MUTED
+        !hasNetwork -> CoreStrings.current.mobileHomeTabNoNetwork to HomeTone.ALERT
+        networkMode == SettingsStore.NETWORK_VPN -> CoreStrings.current.mobileHomeTabForceWebvpn to HomeTone.ACCENT
+        networkMode == SettingsStore.NETWORK_DIRECT -> CoreStrings.current.mobileHomeTabForceDirect to HomeTone.NORMAL
+        onCampus == true -> CoreStrings.current.mobileHomeTabCampusNet to HomeTone.NORMAL
+        onCampus == false && allSitesViaWebVpn -> CoreStrings.current.mobileHomeTabAllViaWebvpn to HomeTone.ACCENT
+        onCampus == false -> CoreStrings.current.mobileHomeTabNonCampus to HomeTone.ACCENT
+        else -> CoreStrings.current.mobileHomeTabDetecting to HomeTone.MUTED
     }
     val subsystems = LoginType.entries.map { HomeSubsystem(it.label, login.hasLogin(it)) }
     val ready = subsystems.count { it.ready }
@@ -72,9 +73,9 @@ fun homeConnectionStatus(
         subsystems = subsystems,
         label = label,
         detail = when {
-            restoring -> "连接中…"
-            ready > 0 -> "$ready/${subsystems.size} 就绪"
-            else -> "未连接"
+            restoring -> CoreStrings.current.mobileHomeTabConnecting
+            ready > 0 -> CoreStrings.current.mobileHomeTabReadyCount(ready, subsystems.size)
+            else -> CoreStrings.current.mobileHomeTabNotConnected
         },
         tone = tone,
     )
@@ -94,9 +95,9 @@ fun homeGlances(balance: Float, dailyRate: Float, exam: HomeStat?): List<HomeGla
         add(
             HomeGlanceItem(
                 icon = Icons.Default.CreditCard,
-                label = if (low) "余额不多了" else "校园卡余额",
+                label = if (low) CoreStrings.current.mobileHomeTabLowBalanceWarning else CoreStrings.current.mobileHomeTabCardBalance,
                 value = if (balance >= 0f) "¥${formatTwoDecimals(balance.toDouble())}" else "—",
-                caption = runway?.let { if (it <= 2) "撑不过 3 天" else "约够 $it 天" },
+                caption = runway?.let { if (it <= 2) CoreStrings.current.mobileHomeTabDaysLeftWarning else CoreStrings.current.mobileHomeTabDaysLeftEstimate(it) },
                 number = balance.takeIf { it >= 0f }?.toDouble(),
                 tone = if (low) HomeTone.ALERT else HomeTone.NORMAL,
                 route = AppRoute.CampusCard,
@@ -106,7 +107,7 @@ fun homeGlances(balance: Float, dailyRate: Float, exam: HomeStat?): List<HomeGla
             add(
                 HomeGlanceItem(
                     icon = Icons.AutoMirrored.Filled.EventNote,
-                    label = exam.detail?.substringBefore(" · ")?.ifBlank { null } ?: "下一场考试",
+                    label = exam.detail?.substringBefore(" · ")?.ifBlank { null } ?: CoreStrings.current.mobileHomeTabNextExam,
                     value = exam.value,
                     // 考试速览格多一行：时间、考场、座号
                     caption = exam.detail?.substringAfter(" · ", "")?.ifBlank { null },

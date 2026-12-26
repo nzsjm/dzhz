@@ -1,5 +1,7 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -154,12 +156,12 @@ internal fun MainHomeSearchBar(
         query = query,
         onQueryChange = setQuery,
         onSearch = onSearch,
-        placeholder = "搜索功能",
+        placeholder = CoreStrings.current.mobileHomeSearchFunction,
         focusPending = expanded,
         onFocused = {},
         action = {
             Text(
-                "取消",
+                CommonStrings.current.cancel,
                 color = LocalCouiContentColor.current,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
@@ -208,7 +210,7 @@ internal fun HomeTopActions(
                     state = searchState,
                     style = searchStyle,
                     onClick = onSearchExpand,
-                    contentDescription = "搜索",
+                    contentDescription = CommonStrings.current.search,
                 )
             }
         }

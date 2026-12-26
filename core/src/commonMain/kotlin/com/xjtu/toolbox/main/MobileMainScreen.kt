@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -507,7 +508,7 @@ private fun onMainBack(
                 onExit()
             } else {
                 lastBackPressTime.longValue = now
-                showBriefMessage("再按一次返回退出")
+                showBriefMessage(CoreStrings.current.mobileMainScreenDoubleBackExit)
             }
         }
     }

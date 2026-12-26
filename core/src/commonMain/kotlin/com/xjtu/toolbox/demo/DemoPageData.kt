@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.demo
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -26,7 +27,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import com.xjtu.toolbox.ui.components.LocalReportToPidaiEnabled
 
-const val DEMO_UNAVAILABLE = "演示模式下该功能暂不可用"
+val DEMO_UNAVAILABLE: String get() = CoreStrings.current.demoPageDataFeatureUnavailable
 
 private val demoRoutes = setOf<AppRoute>(
     AppRoute.Main, AppRoute.Schedule, AppRoute.JwappScore, AppRoute.CampusCard,
@@ -61,12 +62,12 @@ fun DemoScheduleHost.homeStats(today: LocalDate = todayOnCampus()): Map<String, 
     val term = schoolCalendar.currentTerm
     val stats = HomeScheduleStats.of(cache(student.studentId), term.id, today, rememberCourseNames).toMutableMap()
     val week = term.currentWeek(today)
-    if (week > 0) stats[AppRoute.SchoolCalendar.id] = HomeStat("第 $week 周", "${term.id} 学期")
+    if (week > 0) stats[AppRoute.SchoolCalendar.id] = HomeStat(CoreStrings.current.demoPageDataWeekLabel(week), CoreStrings.current.demoPageDataSemesterLabel(term.id))
     else stats.remove(AppRoute.SchoolCalendar.id)
     stats[AppRoute.CampusCard.id] = HomeStat("¥${formatTwoDecimals(student.cardInfo.balance)}")
     // 和真实账号一样只报座位预约；没有预约就不出这张卡（不编「在借」，#949）
     val booking = library.bookingInfo()
-    if (booking != null) stats[AppRoute.Library.id] = HomeStat("已预约 ${booking.seatId.orEmpty()}", booking.area)
+    if (booking != null) stats[AppRoute.Library.id] = HomeStat(CoreStrings.current.demoPageDataBookedLabel(booking.seatId.orEmpty()).trim(), booking.area)
     else stats.remove(AppRoute.Library.id)
     return stats
 }

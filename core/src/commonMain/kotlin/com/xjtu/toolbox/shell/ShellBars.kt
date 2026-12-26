@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.shell
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.layout.Box
@@ -307,8 +308,8 @@ fun ShellNavigationRail(
                 color = MiuixTheme.colorScheme.surface,
                 state = railState,
                 modifier = modifier,
-                expandContentDescription = "展开导航栏",
-                collapseContentDescription = "收起导航栏",
+                expandContentDescription = CoreStrings.current.shellBarsExpandNav,
+                collapseContentDescription = CoreStrings.current.shellBarsCollapseNav,
             ) {
                 nav.tabs.tabs.forEach { tab ->
                     if (tabArt.handles(tab)) {

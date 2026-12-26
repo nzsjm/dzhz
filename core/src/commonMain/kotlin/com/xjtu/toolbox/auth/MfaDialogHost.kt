@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.auth
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -69,7 +70,7 @@ fun MfaDialogHost(sessionManager: MfaDialogSource?) {
             if (rejections > 0) {
                 verifying = false
                 codeInput = ""
-                err = "验证码不对，请重新输入"
+                err = CoreStrings.current.mfaDialogWrongCode
             }
         }
         LaunchedEffect(req) {
@@ -80,7 +81,7 @@ fun MfaDialogHost(sessionManager: MfaDialogSource?) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                err = com.xjtu.toolbox.error.FriendlyError.of(e, "获取验证手机号")
+                err = com.xjtu.toolbox.error.FriendlyError.of(e, CoreStrings.current.mfaDialogGetPhone)
             }
             sending = false
         }
@@ -91,10 +92,10 @@ fun MfaDialogHost(sessionManager: MfaDialogSource?) {
             ) {
                 Text(
                     when {
-                        phone.isNotEmpty() -> "验证码已发送至 $phone"
+                        phone.isNotEmpty() -> CoreStrings.current.mfaDialogCodeSentToPhone(phone)
                         // 网页版不把手机号带到浏览器
-                        codeSent -> "验证码已发送到绑定的手机"
-                        else -> "正在获取手机号…"
+                        codeSent -> CoreStrings.current.mfaDialogCodeSentBound
+                        else -> CoreStrings.current.mfaDialogFetchingPhone
                     },
                     style = MiuixTheme.textStyles.body1,
                     color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
@@ -103,7 +104,7 @@ fun MfaDialogHost(sessionManager: MfaDialogSource?) {
                     TextField(
                         value = codeInput,
                         onValueChange = { codeInput = it.take(6); err = null },
-                        label = "6位验证码",
+                        label = CoreStrings.current.mfaDialogCodePlaceholder,
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -114,12 +115,12 @@ fun MfaDialogHost(sessionManager: MfaDialogSource?) {
                 }
                 if (codeSent) {
                     TextButton(
-                        text = if (verifying) "验证中…" else "验证并登录",
+                        text = if (verifying) CoreStrings.current.mfaDialogVerifying else CoreStrings.current.mfaDialogVerifyAndLogin,
                         onClick = {
-                            if (codeInput.length != 6) { err = "请输入6位验证码"; return@TextButton }
+                            if (codeInput.length != 6) { err = CoreStrings.current.mfaDialogEnterCodeHint; return@TextButton }
                             verifying = true; err = null
                             if (!req.submit(codeInput)) {
-                                err = "提交失败"
+                                err = CoreStrings.current.mfaDialogSubmitFailed
                                 verifying = false
                             }
                         },
@@ -131,13 +132,13 @@ fun MfaDialogHost(sessionManager: MfaDialogSource?) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(size = 18.dp, strokeWidth = 2.dp)
                         Spacer(Modifier.width(8.dp))
-                        Text("准备中…", style = MiuixTheme.textStyles.body1)
+                        Text(CoreStrings.current.mfaDialogPreparing, style = MiuixTheme.textStyles.body1)
                     }
                 }
             }
         }
-        val title = "两步验证"
-        val summary = "登录「${req.siteName}」需要短信验证码"
+        val title = CoreStrings.current.mfaDialogTitle
+        val summary = CoreStrings.current.mfaDialogLoginNeedsSms(req.siteName)
         if (inWindow) {
             MorphDialog(show = true, title = title, summary = summary, onDismissRequest = { req.cancel() }, zIndex = MfaZIndex, content = body)
         } else {

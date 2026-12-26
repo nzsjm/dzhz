@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.plugin
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.ImageBitmap
 import com.xjtu.toolbox.nav.AppRoute
@@ -48,7 +49,7 @@ abstract class DocumentPluginHost : MobilePluginHost {
                 } catch (cancel: kotlinx.coroutines.CancellationException) {
                     throw cancel
                 } catch (_: Exception) {
-                    com.xjtu.toolbox.platform.showBriefMessage("读取插件失败")
+                    com.xjtu.toolbox.platform.showBriefMessage(CoreStrings.current.mobilePluginHostReadFailed)
                 }
             }
         }

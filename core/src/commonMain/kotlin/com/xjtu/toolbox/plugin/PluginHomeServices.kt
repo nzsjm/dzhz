@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.plugin
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import com.xjtu.toolbox.home.AppService
 import com.xjtu.toolbox.home.ServiceCategory
 import com.xjtu.toolbox.nav.AppRoute
@@ -22,7 +23,7 @@ fun pluginServices(
                 AppService(
                     route = AppRoute.PluginWeb(record.id),
                     title = manifest.name,
-                    subtitle = "网页插件",
+                    subtitle = CoreStrings.current.pluginHomeServicesWebPlugin,
                     category = ServiceCategory.TOOL,
                     aliases = listOf(manifest.name, manifest.summary).filter { it.isNotBlank() },
                     pluginPage = true,

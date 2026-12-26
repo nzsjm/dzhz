@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,15 +24,15 @@ fun PasswordInvalidatedDialog(
     BackHandler(onBack = onDismiss)
     OverlayDialog(
         show = true,
-        title = "登录密码可能已变更",
-        summary = "「$siteName」登录失败，已暂停自动登录以免账号被锁，请更新密码。",
+        title = CoreStrings.current.passwordInvalidatedDialogTitle,
+        summary = CoreStrings.current.passwordInvalidatedDialogDesc(siteName),
         onDismissRequest = onDismiss,
     ) {
         Row(Modifier.fillMaxWidth()) {
-            TextButton(text = "稍后", onClick = onDismiss, modifier = Modifier.weight(1f))
+            TextButton(text = CoreStrings.current.passwordInvalidatedDialogLater, onClick = onDismiss, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(20.dp))
             TextButton(
-                text = "去更新密码",
+                text = CoreStrings.current.passwordInvalidatedDialogUpdate,
                 onClick = {
                     onDismiss()
                     onUpdatePassword()

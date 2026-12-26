@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.shell
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -126,9 +127,9 @@ fun ShellPidaiSettings(persona: Boolean = true) = PidaiAppearancePanel(persona =
     ProactiveLevelPicker(
         summary = {
             when (it) {
-                ProactiveLevel.OFF -> "不主动提醒，点它也不回话"
-                ProactiveLevel.LOW -> "只提醒调课、考试、上课这类正事，不闲聊"
-                ProactiveLevel.STANDARD -> "偶尔也会闲聊几句"
+                ProactiveLevel.OFF -> CoreStrings.current.shellProactiveModeSilent
+                ProactiveLevel.LOW -> CoreStrings.current.shellProactiveModeImportantOnly
+                ProactiveLevel.STANDARD -> CoreStrings.current.shellProactiveModeOccasionalChat
             }
         },
     )

@@ -154,7 +154,12 @@ internal class DesktopHomeHost(
 ) : HomeHost {
 
     override val appVersion: String = DesktopBuildConfig.VERSION_NAME
-    override val translationSources: List<L10nTbdSource> get() = listOf(AttendanceStrings)
+    override val translationSources: List<L10nTbdSource>
+        get() = listOf(
+            AttendanceStrings,
+            com.xjtu.toolbox.navigation.l10n.NavigationStrings,
+            com.xjtu.toolbox.core.l10n.CoreStrings,
+        )
 
     /**
      * 关掉「常用功能」时连卡片组也不认这一档：否则保存过的分组会在「卡片组」首页里照旧显示。

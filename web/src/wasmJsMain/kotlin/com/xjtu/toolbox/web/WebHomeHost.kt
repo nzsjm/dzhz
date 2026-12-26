@@ -144,7 +144,12 @@ internal class WebHomeHost(
 ) : HomeHost {
 
     override val appVersion: String = WebBuildConfig.VERSION_NAME
-    override val translationSources: List<L10nTbdSource> get() = listOf(AttendanceStrings)
+    override val translationSources: List<L10nTbdSource>
+        get() = listOf(
+            AttendanceStrings,
+            com.xjtu.toolbox.navigation.l10n.NavigationStrings,
+            com.xjtu.toolbox.core.l10n.CoreStrings,
+        )
 
     /** 六块（九块里不列 `BULLETIN_BAR` / `GLANCE` / `QUICK_ACTIONS`）。 */
     override val honoredCards: Set<HomeCard> = setOf(

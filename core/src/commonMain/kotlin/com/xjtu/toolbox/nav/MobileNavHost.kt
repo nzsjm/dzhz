@@ -69,7 +69,7 @@ interface MobilePageHost {
  * 这一层页面的「返回」。凡是用 [mobilePage] 挂页面的宿主都要提供（主导航、挂到底栏的子页、一镜到底的独立窗口），
  * 页面注册处的返回拦截和登录门禁的返回键都读它。
  */
-val LocalAppNavBack = staticCompositionLocalOf<() -> Unit> { error("LocalAppNavBack 未提供") }
+val LocalAppNavBack = staticCompositionLocalOf<() -> Unit> { error("LocalAppNavBack 未提供") } // l10n-ignore
 
 /** 横向手势归页面自己用的（翻页、网页横滚、小游戏、手账）：关掉页内侧滑返回。 */
 private val noSwipeBack: Set<KClass<out AppRoute>> = setOf(

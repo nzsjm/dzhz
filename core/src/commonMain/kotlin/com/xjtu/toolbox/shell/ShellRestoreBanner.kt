@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.shell
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -38,7 +39,7 @@ fun ShellRestoreBanner(visible: Boolean, step: String, modifier: Modifier = Modi
                 CircularProgressIndicator(size = 16.dp, strokeWidth = 2.dp)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    step.ifEmpty { "正在恢复登录…" },
+                    step.ifEmpty { CoreStrings.current.shellRestoreBannerRestoring },
                     style = MiuixTheme.textStyles.body2,
                     color = MiuixTheme.colorScheme.onSecondaryContainer,
                 )

@@ -319,7 +319,11 @@ internal fun rememberAppHome(
             }
         override val appVersion: String get() = com.xjtu.toolbox.BuildConfig.VERSION_NAME
         override val translationSources: List<com.xjtu.toolbox.l10n.L10nTbdSource>
-            get() = listOf(com.xjtu.toolbox.attendance.l10n.AttendanceStrings)
+            get() = listOf(
+                com.xjtu.toolbox.attendance.l10n.AttendanceStrings,
+                com.xjtu.toolbox.navigation.l10n.NavigationStrings,
+                com.xjtu.toolbox.core.l10n.CoreStrings,
+            )
         override val onChannelBadgeTap: () -> Unit
             get() = {
                 when (val pr = com.xjtu.toolbox.update.PrBuild.current) {

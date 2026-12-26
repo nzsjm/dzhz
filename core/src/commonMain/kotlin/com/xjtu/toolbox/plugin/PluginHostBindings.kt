@@ -33,7 +33,7 @@ internal class PluginHostBindings(
         // Retain the original private namespace. Callers cannot supply a path.
         private val stateKey = stateKey(id)
 
-        private fun checkActive() = check(sessions[id] === this) { "插件会话已结束" }
+        private fun checkActive() = check(sessions[id] === this) { "插件会话已结束" } // l10n-ignore
 
         fun readState(): ByteArray? {
             checkActive()
@@ -42,7 +42,7 @@ internal class PluginHostBindings(
 
         fun writeState(bytes: ByteArray) {
             checkActive()
-            require(bytes.size <= STATE_LIMIT) { "插件状态超出存储限制" }
+            require(bytes.size <= STATE_LIMIT) { "插件状态超出存储限制" } // l10n-ignore
             replace(stateKey, bytes)
         }
 

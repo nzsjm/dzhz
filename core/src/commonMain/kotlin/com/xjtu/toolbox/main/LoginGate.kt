@@ -1,5 +1,7 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -113,7 +115,7 @@ fun LoginGate(
         waiting = true
         val awaitingMfaInput = loginState.awaitingMfaInput
         if (awaitingMfaInput == null || !loginState.hasCredentials) {
-            failure = "请先在「我的」里登录校园账号"
+            failure = CoreStrings.current.loginGatePleaseLoginInMine
             waiting = false
             return@LaunchedEffect
         }
@@ -122,7 +124,7 @@ fun LoginGate(
         // 等验证码时不提示超时：弹窗还开着，这时说「连接超时」会让人以为白输了
         val quick = withTimeoutPausedWhile(GATE_WAIT_MS, awaitingMfaInput) { job.await() }
         waiting = false
-        if (quick == null) failure = "${type.label}连接超时"
+        if (quick == null) failure = CoreStrings.current.loginGateConnectionTimeout(type.label)
         val outcome = quick ?: job.await()
         if (outcome.ok) {
             ready = true
@@ -156,7 +158,7 @@ fun LoginGate(
             val message = failure
             if (message == null) {
                 ThemedLoader()
-                Text("正在连接${type.label}…", color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                Text(CoreStrings.current.loginGateConnecting(type.label), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
             } else {
                 Text(message, color = MiuixTheme.colorScheme.onSurfaceVariantSummary, textAlign = TextAlign.Center)
                 if (loginState.hasCredentials) {
@@ -164,7 +166,7 @@ fun LoginGate(
                     val enabled = !waiting && lockedFor == 0L
                     Button(onClick = { attempt++ }, enabled = enabled, colors = ButtonDefaults.buttonColorsPrimary()) {
                         Text(
-                            if (lockedFor > 0L) "$lockedFor 秒后可重试" else "重试",
+                            if (lockedFor > 0L) CoreStrings.current.loginGateRetryAfterSeconds(lockedFor) else CommonStrings.current.retry,
                             color = if (enabled) MiuixTheme.colorScheme.onPrimary else MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
                     }

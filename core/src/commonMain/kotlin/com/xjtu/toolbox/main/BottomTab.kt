@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.CalendarMonth
@@ -26,18 +27,26 @@ import com.xjtu.toolbox.shell.ShellTarget
  * [route] 是这一格不在底栏上时压栈打开的那一页；首页和我的恒在底栏上，没有。
  */
 enum class BottomTab(
-    val label: String,
     val icon: ImageVector,
     val iconSize: Dp,
     val route: AppRoute?,
 ) {
-    HOME("首页", Icons.Filled.Home, 24.dp, null),
-    COURSES("日程", Icons.Filled.CalendarMonth, 23.dp, AppRoute.Schedule),
+    HOME(Icons.Filled.Home, 24.dp, null),
+    COURSES(Icons.Filled.CalendarMonth, 23.dp, AppRoute.Schedule),
 
     /** 小岱，画成机器人（PidaiNavButton），[icon] 用不上。 */
-    PIDAI("小岱", Icons.Filled.SmartToy, 27.dp, AppRoute.Agent),
-    TOOLS("学辅", Icons.AutoMirrored.Filled.MenuBook, 22.dp, AppRoute.Zyxf),
-    PROFILE("我的", Icons.Filled.Person, 27.dp, null);
+    PIDAI(Icons.Filled.SmartToy, 27.dp, AppRoute.Agent),
+    TOOLS(Icons.AutoMirrored.Filled.MenuBook, 22.dp, AppRoute.Zyxf),
+    PROFILE(Icons.Filled.Person, 27.dp, null);
+
+    val label: String
+        get() = when (this) {
+            HOME -> CoreStrings.current.bottomTabHome
+            COURSES -> CoreStrings.current.bottomTabSchedule
+            PIDAI -> CoreStrings.current.bottomTabPidai
+            TOOLS -> CoreStrings.current.bottomTabStudyAssist
+            PROFILE -> CoreStrings.current.bottomTabMine
+        }
 
     companion object {
         fun of(name: String?): BottomTab? = entries.firstOrNull { it.name == name }

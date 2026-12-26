@@ -3,11 +3,17 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 // :core —— 三端共用的应用外壳（shell/**）与演示模式（demo/**），并用 api 转发全部 :shared:* 与 :feature:*（依赖方向见 CONTRIBUTING.md §4）。
 plugins {
     id("org.jetbrains.kotlin.multiplatform")
+    id("toolbox.kmp.l10n")
     // 没有它 :app 消费不了 :core（jvm 变体对 Android 消费者不可见）。
     id("com.android.kotlin.multiplatform.library")
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
+}
+
+toolboxL10n {
+    packageName.set("com.xjtu.toolbox.core.l10n")
+    objectName.set("CoreStrings")
 }
 
 kotlin {

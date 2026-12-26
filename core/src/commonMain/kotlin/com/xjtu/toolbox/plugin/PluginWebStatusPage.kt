@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.plugin
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,9 +24,9 @@ fun PluginWebStatusPage(title: String, error: String?, onBack: () -> Unit) {
     ) { page ->
         Box(Modifier.fillMaxSize().padding(page.toPaddingValues()), contentAlignment = Alignment.Center) {
             if (error != null) {
-                ErrorState(title = "打不开这个网页", message = error)
+                ErrorState(title = CoreStrings.current.pluginWebStatusPageCannotOpen, message = error)
             } else {
-                LoadingState(message = "正在打开网页…")
+                LoadingState(message = CoreStrings.current.pluginWebStatusPageOpening)
             }
         }
     }

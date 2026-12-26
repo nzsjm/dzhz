@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -123,8 +124,8 @@ fun ScheduleRoutePage(onBack: () -> Unit, content: @Composable (PageFrame, Sched
     StandalonePage(
         topBar = { glass ->
             CouiPageTopAppBar(
-                title = "日程",
-                largeTitle = "日程",
+                title = CoreStrings.current.bottomTabSchedule,
+                largeTitle = CoreStrings.current.bottomTabSchedule,
                 color = glassBarColor(glass),
                 scrollBehavior = scrollBehavior,
                 pageBackdrop = couiPageBackdropFor(glass),
@@ -160,7 +161,7 @@ fun ZyxfRoutePage(onBack: () -> Unit, content: @Composable (PageFrame) -> Unit) 
     ) { topPadding -> content(PageFrame(topPadding, tabBottomPadding, scrollBehavior)) }
 }
 
-internal const val ZYXF_TITLE = "仲英学辅资料站"
+internal val ZYXF_TITLE: String get() = CoreStrings.current.standalonePagesZhongyingMaterials
 
 /**
  * 压栈页的骨架：玻璃顶栏 + 内容区（玻璃风格铺到顶栏下，顶部留白交给页面自己放进列表）。

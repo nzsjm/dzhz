@@ -1,5 +1,7 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
@@ -113,7 +115,7 @@ internal fun MainTopBar(
                 HomeRoundAction(onClick = onSettings) {
                     Icon(
                         Icons.Outlined.Settings,
-                        contentDescription = "设置",
+                        contentDescription = CommonStrings.current.settings,
                         tint = MiuixTheme.colorScheme.onSurface,
                         modifier = Modifier.size(24.dp),
                     )
@@ -132,7 +134,7 @@ private fun ScanAction(onScan: (ZoomOrigin) -> Unit) {
         // 图标与图书馆页顶栏那颗「扫座位码」是同一份矢量（`ScanIcon`）：同一件事不画两个样子
         Icon(
             ScanIcon,
-            contentDescription = "扫一扫",
+            contentDescription = CoreStrings.current.mobileTopBarsScan,
             tint = tint,
             modifier = Modifier.size(24.dp),
         )

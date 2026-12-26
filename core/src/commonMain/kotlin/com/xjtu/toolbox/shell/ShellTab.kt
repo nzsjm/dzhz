@@ -46,8 +46,8 @@ val ShellTab.shownIcon: ImageVector
 class ShellTabs(val tabs: List<ShellTab>) {
 
     init {
-        require(tabs.isNotEmpty()) { "tab 集合不能为空：底栏至少要有能去的一格" }
-        require(tabs.map { it.id }.toSet().size == tabs.size) { "tab 的 id 不能重复" }
+        require(tabs.isNotEmpty()) { "tab 集合不能为空：底栏至少要有能去的一格" } // l10n-ignore
+        require(tabs.map { it.id }.toSet().size == tabs.size) { "tab 的 id 不能重复" } // l10n-ignore
     }
 
     val ids: List<String> get() = tabs.map { it.id }

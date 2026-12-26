@@ -1,5 +1,7 @@
 package com.xjtu.toolbox.social
 
+import com.xjtu.toolbox.ui.l10n.CommonStrings
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -128,9 +130,9 @@ private fun MatchCameraOverlay(camera: QrCamera, onResult: (String) -> Unit, onC
         ) {
             Text(
                 when {
-                    cameraFailed -> "相机无法打开"
-                    granted == true -> "对准对方屏幕上的二维码"
-                    else -> "得先允许用一下相机"
+                    cameraFailed -> CoreStrings.current.mobileMatchCameraPermissionTitle
+                    granted == true -> CoreStrings.current.mobileMatchCameraPermissionDesc
+                    else -> CoreStrings.current.mobileMatchCameraPermissionHint
                 },
                 style = MiuixTheme.textStyles.body2,
                 color = Color.White,
@@ -139,12 +141,12 @@ private fun MatchCameraOverlay(camera: QrCamera, onResult: (String) -> Unit, onC
             Spacer(Modifier.height(12.dp))
             if (granted == false) {
                 TextButton(
-                    text = "允许使用相机", onClick = { attempts++ },
+                    text = CoreStrings.current.mobileMatchCameraPermissionAllow, onClick = { attempts++ },
                     modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.textButtonColorsPrimary(),
                 )
                 Spacer(Modifier.height(8.dp))
             }
-            TextButton(text = "取消", onClick = onClose, modifier = Modifier.fillMaxWidth())
+            TextButton(text = CommonStrings.current.cancel, onClick = onClose, modifier = Modifier.fillMaxWidth())
         }
     }
 }

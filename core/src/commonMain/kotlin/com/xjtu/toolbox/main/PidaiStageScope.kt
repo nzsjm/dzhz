@@ -1,5 +1,6 @@
 package com.xjtu.toolbox.main
 
+import com.xjtu.toolbox.core.l10n.CoreStrings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -13,7 +14,7 @@ import com.xjtu.toolbox.nav.AppRoute
 import com.xjtu.toolbox.ui.components.LocalPidaiPageHost
 import com.xjtu.toolbox.ui.components.PidaiPageContext
 
-val LocalPidaiStage = staticCompositionLocalOf<PidaiStage> { error("PidaiStage 没装") }
+val LocalPidaiStage = staticCompositionLocalOf<PidaiStage> { error("PidaiStage 没装") } // l10n-ignore
 
 /**
  * 装上这个窗口的小岱：本窗口的页面登记时记下它（[LocalPidaiPageHost]），
@@ -53,15 +54,15 @@ fun pidaiPageTitle(route: AppRoute?, tabTitle: () -> String?): String? {
 
 /** 不在 [AppServices.all] 里的压栈页，兜底页名。 */
 private fun fallbackRouteTitle(route: AppRoute): String? = when (route) {
-    AppRoute.Inbox -> "消息"
-    AppRoute.Plugins -> "插件"
-    is AppRoute.PluginDetail -> "插件详情"
-    is AppRoute.PluginWeb -> "插件网页"
-    is AppRoute.PluginTools -> "插件工具"
-    is AppRoute.Plugin -> "插件"
-    is AppRoute.NoticeDetail -> "通知详情"
-    is AppRoute.CommunityPost -> "社区帖子"
-    AppRoute.Jiaocai1 -> "教材全文"
-    is AppRoute.Jiaocai1Reader -> route.title.ifBlank { "教材阅读" }
+    AppRoute.Inbox -> CoreStrings.current.pidaiStageMessage
+    AppRoute.Plugins -> CoreStrings.current.pidaiStagePlugin
+    is AppRoute.PluginDetail -> CoreStrings.current.pidaiStagePluginDetail
+    is AppRoute.PluginWeb -> CoreStrings.current.pidaiStagePluginWeb
+    is AppRoute.PluginTools -> CoreStrings.current.pidaiStagePluginTool
+    is AppRoute.Plugin -> CoreStrings.current.pidaiStagePlugin
+    is AppRoute.NoticeDetail -> CoreStrings.current.pidaiStageNotificationDetail
+    is AppRoute.CommunityPost -> CoreStrings.current.pidaiStageCommunityPost
+    AppRoute.Jiaocai1 -> CoreStrings.current.pidaiStageTextbookFull
+    is AppRoute.Jiaocai1Reader -> route.title.ifBlank { CoreStrings.current.pidaiStageTextbookRead }
     else -> null
 }

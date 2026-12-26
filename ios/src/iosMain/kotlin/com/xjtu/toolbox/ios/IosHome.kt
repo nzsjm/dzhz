@@ -172,7 +172,12 @@ internal class IosHomeHost(
     private val showQuickActions = iosSettings.showQuickActions
 
     override val appVersion: String get() = IOS_VERSION
-    override val translationSources: List<L10nTbdSource> get() = listOf(AttendanceStrings)
+    override val translationSources: List<L10nTbdSource>
+        get() = listOf(
+            AttendanceStrings,
+            com.xjtu.toolbox.navigation.l10n.NavigationStrings,
+            com.xjtu.toolbox.core.l10n.CoreStrings,
+        )
 
     override val honoredCards: Set<HomeCard> =
         if (showQuickActions) HomeCard.entries.toSet() else HomeCard.entries.toSet() - HomeCard.QUICK_ACTIONS
