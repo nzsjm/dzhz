@@ -1,5 +1,7 @@
 package com.xjtu.toolbox.jiaocai1
 
+import java.io.IOException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
@@ -59,6 +61,31 @@ class LocalPdfPrefetchTest {
         request(width = 400)
         request(LocalPdfPolicy.handle("local:fedcba9876543210", 14), width = 400)
         assertEquals(listOf(0, 1, 2, 0, 1, 2), fetched.drop(6))
+        prefetch.close()
+    }
+
+    @Test
+    fun metadataFailureReloadsOnlyTheAffectedPageAndCancellationStopsItsRead() = runTest {
+        val owner = SupervisorJob()
+        val prefetch = LocalPdfPrefetch(CoroutineScope(coroutineContext + owner))
+        val fetched = mutableListOf<Int>()
+        prefetch.move(book, 0, 1440, { null }) { ByteArray(16) }
+        advanceUntilIdle()
+
+        prefetch.move(book, 0, 1440, cachedSize = { index ->
+            when (index) {
+                0 -> throw IOException("metadata unavailable")
+                1 -> throw CancellationException("cancelled")
+                else -> 16L
+            }
+        }) { index ->
+            fetched += index
+            ByteArray(16)
+        }
+        val jobs = owner.children.toList()
+        advanceUntilIdle()
+        assertEquals(listOf(0), fetched)
+        assertEquals(1, jobs.count { it.isCancelled })
         prefetch.close()
     }
 

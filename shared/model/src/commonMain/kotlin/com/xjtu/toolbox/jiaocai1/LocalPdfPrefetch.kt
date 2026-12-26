@@ -5,6 +5,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.ensureActive
 
 /**
  * 阅读器持有一个窗口，和翻页、关闭一样在主线程更新。IO 任务只返回页图长度，不留字节或位图。
@@ -35,17 +36,21 @@ class LocalPdfPrefetch(private val scope: CoroutineScope, private val keepFirstP
             val previous = pending[key]
             if (previous?.isActive == true) continue
             pending[key] = scope.async {
-                try {
-                    val size = previous?.takeUnless { it.isCancelled }?.await()
-                    if (size != null && cachedSize(index) == size) size
-                    else load(index)?.size?.toLong()?.takeIf { it > 0L }
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    null
-                }
+                val size = previous?.takeUnless { it.isCancelled }?.await()
+                // 读不到长度时按缓存未命中处理，让平台照常读取或重画这一页。
+                if (size != null && tryPageIo { cachedSize(index) } == size) return@async size
+                ensureActive()
+                tryPageIo { load(index) }?.size?.toLong()?.takeIf { it > 0L }
             }
         }
+    }
+
+    private inline fun <T> tryPageIo(read: () -> T): T? = try {
+        read()
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
     }
 
     fun close() {
