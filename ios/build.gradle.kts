@@ -52,9 +52,10 @@ kotlin {
                 // 不设会在链接时警告「Cannot infer a bundle ID」
                 binaryOption("bundleId", "com.xjtu.toolbox.kit")
                 if (leanReleaseLink && buildType == org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType.RELEASE) {
-                    // 7 GB 免费 macOS runner 上整程序 DFG/DevirtualizationAnalysis 会把 Java 堆撑爆（>5.5 GB）；
-                    // 跳过这组全程序分析阶段但保留完整的 LLVM -O3 优化与 Swift -O，兼顾真机 Release 性能与 CI 内存上限。
-                    freeCompilerArgs += "-Xdisable-phases=BuildDFG,DevirtualizationAnalysis,Devirtualization,PreCodegenInliner,DCEPhase,EscapeAnalysis,RemoveRedundantCallsToStaticInitializersPhase"
+                    // 仅跳过会撑爆 Java 堆的全程序 DevirtualizationAnalysis/Devirtualization；
+                    // 完整保留 BuildDFG、PreCodegenInliner、DCEPhase、EscapeAnalysis（短命对象栈分配减少 GC 卡顿）
+                    // 以及 LLVM -O3 与 Swift -Os 优化。
+                    freeCompilerArgs += "-Xdisable-phases=DevirtualizationAnalysis,Devirtualization"
                 }
             }
         }

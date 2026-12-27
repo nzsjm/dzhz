@@ -9,6 +9,7 @@ import platform.UIKit.UIImpactFeedbackStyle
 import platform.UIKit.UINotificationFeedbackGenerator
 import platform.UIKit.UINotificationFeedbackType
 import platform.UIKit.UIScreen
+import platform.UIKit.UISelectionFeedbackGenerator
 
 /** iOS 默认窗口能力封装，保留原有 UIKit 触感、状态栏、屏幕常亮与设备短边语义。 */
 @OptIn(ExperimentalForeignApi::class)
@@ -19,16 +20,29 @@ internal object IosSkikoWindow : SkikoWindow {
 
     private var screenOnCount = 0
 
+    // 复用并预热系统触感引擎，避免每次点击/切 tab 现建对象导致 Taptic Engine 唤醒延迟和主线程抖动
+    private val selectionFeedback by lazy { UISelectionFeedbackGenerator().apply { prepare() } }
+    private val lightImpact by lazy { UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleLight).apply { prepare() } }
+    private val notificationFeedback by lazy { UINotificationFeedbackGenerator().apply { prepare() } }
+
     override fun haptic(feel: HapticFeel) {
         when (feel) {
-            HapticFeel.TICK, HapticFeel.CLICK ->
-                UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleMedium).impactOccurred()
-            HapticFeel.LOW_TICK ->
-                UIImpactFeedbackGenerator(style = UIImpactFeedbackStyle.UIImpactFeedbackStyleLight).impactOccurred()
-            HapticFeel.SUCCESS ->
-                UINotificationFeedbackGenerator().notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess)
-            HapticFeel.ERROR ->
-                UINotificationFeedbackGenerator().notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeError)
+            HapticFeel.TICK, HapticFeel.CLICK -> {
+                lightImpact.impactOccurred()
+                lightImpact.prepare()
+            }
+            HapticFeel.LOW_TICK -> {
+                selectionFeedback.selectionChanged()
+                selectionFeedback.prepare()
+            }
+            HapticFeel.SUCCESS -> {
+                notificationFeedback.notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeSuccess)
+                notificationFeedback.prepare()
+            }
+            HapticFeel.ERROR -> {
+                notificationFeedback.notificationOccurred(UINotificationFeedbackType.UINotificationFeedbackTypeError)
+                notificationFeedback.prepare()
+            }
         }
     }
 

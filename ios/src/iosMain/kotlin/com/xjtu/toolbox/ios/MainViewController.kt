@@ -1,11 +1,20 @@
 package com.xjtu.toolbox.ios
 
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeUIViewController
+import com.xjtu.toolbox.nav.ExpandOrigins
 import platform.UIKit.UIViewController
 import platform.WebKit.WKWebView
 
 /** Swift 侧入口：`MainViewControllerKt.MainViewController()`（见 iosApp/iosApp/iOSApp.swift）。 */
-fun MainViewController(): UIViewController = ComposeUIViewController { IosRoot() }
+@OptIn(ExperimentalComposeUiApi::class)
+fun MainViewController(): UIViewController = ComposeUIViewController(
+    configure = {
+        // Compose Multiplatform 1.13 默认开启 parallelRendering，与 backdrop 的离屏 GraphicsLayer.record 存在
+        // 渲染线程竞态（CMP-11201 / AndroidLiquidGlass#116），真机会产生大量动画掉帧与玻璃闪烁；关闭后帧时稳定。
+        parallelRendering = false
+    },
+) { IosRoot() }
 
 /** 由 Swift 持有 WebKit 的 KVO 令牌，页面隐藏时立即解除。 */
 interface IosBrowserObservation {
@@ -22,6 +31,8 @@ object IosEntry {
 
     /** 启动时调一次，早于第一帧。后台刷新、通知的登记只有这时候做才有效。 */
     fun didFinishLaunching() {
+        // iOS 走原生弹簧视差推拉 + 全页面 1:1 跟手左缘侧滑返回，避免卡片放大转场的整屏 30dp 动态模糊掉帧
+        ExpandOrigins.enabled = false
         IosNetwork.start()
         installIosServices()
         IosSystem.onLaunch()

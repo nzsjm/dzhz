@@ -436,11 +436,15 @@ object ExpandOrigins {
 
     private val byType get() = scope.byType
 
+    /** 平台开关：关闭后一律走整屏视差推拉与 1:1 跟手边缘侧滑返回，不触发卡片放大与整屏动态模糊。 */
+    var enabled: Boolean = true
+
     /**
      * 元素被点时由 [ZoomOrigin.open] 调用（[routeId] 即 [AppRoute.id]）；随后那一次跳转如果正好去这个路由，就用这个起点。
      * 不对外：起点一律经元素的锚点登记，藏 / 交还才会和转场对得上。
      */
     internal fun arm(routeId: String, origin: Origin) {
+        if (!enabled) return
         armed = routeId to origin
     }
 
@@ -839,7 +843,11 @@ fun expandFromOrigin(type: KClass<out AppRoute>, screenCornerPx: Float): NavTran
     }
     return object : NavTransition by base {
         override val motion: top.yukonga.miuix.kmp.nav.transition.NavMotion
-            get() = (if (ExpandOrigins.originOf(type) == null) PageSlideMotion else ExpandMotion).also { clock = it }
+            get() = when {
+                !ExpandOrigins.enabled -> IosSlideMotion
+                ExpandOrigins.originOf(type) == null -> PageSlideMotion
+                else -> ExpandMotion
+            }.also { clock = it }
     }
 }
 
@@ -923,6 +931,13 @@ private val PageSlideMotion = top.yukonga.miuix.kmp.nav.transition.NavMotion(
         durationMillis = AppPageMotion.DurationMillis,
         easing = AppPageMotion.Easing,
     ),
+)
+
+/** iOS 原生推拉弹簧：进出栈与手势松手统一走临界阻尼弹簧，响应迅捷且无顿挫。 */
+private val IosSlideMotion = top.yukonga.miuix.kmp.nav.transition.NavMotion(
+    commit = top.yukonga.miuix.kmp.nav.transition.NavSettleSpec.Spring(),
+    cancel = top.yukonga.miuix.kmp.nav.transition.NavSettleSpec.Spring(),
+    programmatic = top.yukonga.miuix.kmp.nav.transition.NavSettleSpec.Spring(),
 )
 
 /** 裁剪用的形状：页面上的一块圆角矩形，[radius] 是缩放前的像素半径。 */
