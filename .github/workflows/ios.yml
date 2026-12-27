@@ -81,7 +81,17 @@ jobs:
           xcodebuild -version
           sw_vers
           echo "CPU: $(sysctl -n hw.ncpu), RAM: $(($(sysctl -n hw.memsize) / 1024 / 1024)) MB"
-          brew install xcodegen
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            if curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip -o /tmp/xcodegen.zip; then
+              unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen_extract
+              mkdir -p "$HOME/.local"
+              bash /tmp/xcodegen_extract/xcodegen/install.sh "$HOME/.local"
+              echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+              "$HOME/.local/bin/xcodegen" --version
+            else
+              brew install xcodegen
+            fi
+          fi
 
       # 先单独编 klib：缺 actual、iOS API 调错这类错误在这里报，比从 Xcode 脚本里报好读
       - name: Kotlin 编译（iosArm64）
